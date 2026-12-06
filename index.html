@@ -241,6 +241,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070b24;font-family:
 .slider-row{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#2a3290;width:100%}
 .slider-row input{flex:1;accent-color:#4c97ff;height:28px}
 .slider-row output{width:52px;text-align:right;font-weight:900}
+
+.lang-sw{display:inline-flex;background:rgba(0,0,0,.35);padding:3px;border-radius:14px;border:2px solid rgba(255,255,255,.3);gap:3px}
+.lang-sw button{border:none;cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:5px 11px;border-radius:10px;background:transparent;color:#c9d0ff;transition:.2s}
+.lang-sw button.on{background:linear-gradient(180deg,#ffe27a,#ffb547);color:#3b1d00;box-shadow:0 2px 0 #c25f00}
+.lang-sw button:hover:not(.on){background:rgba(255,255,255,.15);color:#fff}
 </style>
 </head>
 <body>
@@ -253,8 +258,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070b24;font-family:
  <div id="signature">✦ <b>@informatika_school</b> ✦</div>
 </div>
 <script>
+<script>
 'use strict';
-/* ================= УТИЛИТЫ ================= */
+/* ================= УТИЛИТЫ / УТИЛИТАЛАР ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -263,7 +269,7 @@ function shuffleDiff(a){if(a.length<2)return a.slice();let s,n=0;do{s=shuffle(a)
 let UID=0;const uid=p=>(p||'u')+(++UID);
 window.S=1;
 
-/* ================= ХРАНИЛИЩЕ ================= */
+/* ================= ХРАНИЛИЩЕ / САҚТАУ ҚОЙМАСЫ ================= */
 const Store=(()=>{const mem={};let ok=false;
  try{const k='__acad_t';window.localStorage.setItem(k,'1');window.localStorage.removeItem(k);ok=true}catch(e){ok=false}
  return{get(k,d){try{if(ok){const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}}catch(e){}return k in mem?mem[k]:d},
@@ -273,6 +279,130 @@ let P=Store.get(KEY,null);
 if(!P||!Array.isArray(P.done))P={done:[],last:0,started:false};
 function saveP(){Store.set(KEY,P)}
 const isDone=i=>P.done.includes(i);
+
+/* ================= ЯЗЫК / ТІЛ ТАҢДАУ ================= */
+let LANG=Store.get(KEY+'_lang','kk');
+if(LANG!=='kk'&&LANG!=='ru')LANG='kk';
+
+const UI_TXT={
+ kk:{
+  docTitle:'Ойын әзірлеушілер академиясы — Scratch-тегі менің ойыным',
+  sndTitle:'Дыбыс',
+  fsTitle:'Толық экран',
+  loopSlot:'? цикл-блогы',
+  flagTitle:'Жасыл жалауша — іске қосу',
+  stopTitle:'Тоқтату',
+  stageDef:'Сахна',
+  good:['Тамаша жұмыс!','Сен Scratch-тің нағыз білгірісің!','Бағдарлама дұрыс жұмыс істейді!','Өз ойыныңды жасауға тағы бір қадам!'],
+  progShort:n=>`Өтілді: ${n}/10`,
+  progFull:n=>`10 станцияның ${n}-і өтілді`,
+  toMap:'🗺 Академия картасына',
+  stOf:'<small>10 станцияның <span class="sn"></span>-станциясы</small>',
+  tabTheory:'📖 Теория',
+  tabTask:'🎯 Тапсырма',
+  prev:'‹ Артқа',
+  next:'Алға ›',
+  toTask:'🎯 Тапсырмаға',
+  defaultTheorySay:'Мұқият оқы және мысалдардағы жасыл жалаушаны бас!',
+  retry:'↺ Қайта байқап көру',
+  check:'✔ Тексеру',
+  nextSt:'Келесі станция ›',
+  results:'🏆 Қорытынды',
+  retrySay:'Тағы бір рет байқап көр — қолыңнан келеді!',
+  doneTaskSay:'Сен бұл станциядан өтіп қойдың ⭐ Тапсырманы тағы бір рет орындауыңа болады!',
+  defTaskSay:'Тапсырманы орындап, «Тексеру» батырмасын бас.',
+  lastStTitle:'Соңғы станция өтілді!',
+  lastStBody:rem=>`Академия кубогын алу үшін қалған станциялардан да өт. Қалғаны: ${rem}.`,
+  toMapBtn:'🗺 Картаға',
+  stayBtn:'Қалу',
+  allPlaced:'Барлық карточкалар орналастырылды ✔',
+  greet:'Сәлем, болашақ әзірлеуші! Бүгін біз Scratch құралдарын еске түсіреміз және біліміміз компьютерлік ойындар жасауға қалай көмектесетінін білеміз. Академияның барлық станцияларына барып, интерактивті тапсырмаларды орында!',
+  gradeBadge:'3-сынып',
+  homeTitle:'Ойын<br>әзірлеушілер академиясы',
+  homeSub:'Scratch-тегі менің ойыным',
+  startBtn:'▶ Оқуды бастау',
+  contBtn:'⏩ Оқуды жалғастыру',
+  homeBtn:'🏠 Басты бет',
+  mapTitle:'🗺 Академия картасы',
+  cupBtn:'🏆 Кубок',
+  mapAllDone:'Барлық станциялар өтілді! Кубокты ал 🏆',
+  mapRec:r=>`Тамаша келе жатырсың! ${r+1}-станциядан өтуге кеңес беремін.`,
+  mapFirst:'Станцияны таңда. Біріншісінен бастауға кеңес беремін!',
+  stDone:'✔ Өтілді',
+  stRec:'⭐ Ұсынылады',
+  stTodo:'○ Өтілмеген',
+  finTitle:'Ойын әзірлеушілер академиясы сәтті аяқталды!',
+  finBody:'Құттықтаймыз! Сен Scratch-тің негізгі құралдарын еске түсіріп, алгоритмдерді, циклдерді, басқаруды және кейіпкерлердің өзара әрекеттесуін қайталадың. Енді сен өз компьютерлік ойындарыңды жасауға дайынсың!',
+  finPill:n=>`⭐ 10 станцияның ${n}-і өтілді`,
+  finMap:'🗺 Картаға оралу',
+  finTh:'📖 Теорияны қайталау',
+  finNew:'↺ Қайта бастау',
+  resetTitle:'Қайта бастау керек пе?',
+  resetBody:'Барлық жетістіктер мен жұлдыздар өшіріледі. Сенімдісің бе?',
+  resetYes:'Иә, қайта бастау',
+  resetNo:'Болдырмау',
+  noStore:'Бұл браузерде жетістіктерді сақтау қолжетімсіз — нәтижелер бет жабылғанға дейін ғана сақталады.'
+ },
+ ru:{
+  docTitle:'Академия разработчиков игр — Моя игра в Scratch',
+  sndTitle:'Звук',
+  fsTitle:'Полный экран',
+  loopSlot:'? блок-цикл',
+  flagTitle:'Зелёный флажок — запуск',
+  stopTitle:'Остановить',
+  stageDef:'Сцена',
+  good:['Отличная работа!','Ты настоящий знаток Scratch!','Программа работает правильно!','Ещё один шаг к созданию своей игры!'],
+  progShort:n=>`Пройдено: ${n}/10`,
+  progFull:n=>`Пройдено ${n} из 10 станций`,
+  toMap:'🗺 К карте Академии',
+  stOf:'<small>Станция <span class="sn"></span> из 10</small>',
+  tabTheory:'📖 Теория',
+  tabTask:'🎯 Задание',
+  prev:'‹ Назад',
+  next:'Далее ›',
+  toTask:'🎯 К заданию',
+  defaultTheorySay:'Читай внимательно и нажимай на зелёный флажок в примерах!',
+  retry:'↺ Попробовать ещё раз',
+  check:'✔ Проверить',
+  nextSt:'Следующая станция ›',
+  results:'🏆 Итоги',
+  retrySay:'Попробуй ещё раз — у тебя получится!',
+  doneTaskSay:'Ты уже прошёл эту станцию ⭐ Можешь выполнить задание ещё раз!',
+  defTaskSay:'Выполни задание и нажми «Проверить».',
+  lastStTitle:'Последняя станция пройдена!',
+  lastStBody:rem=>`Чтобы получить кубок Академии, пройди и остальные станции. Осталось: ${rem}.`,
+  toMapBtn:'🗺 К карте',
+  stayBtn:'Остаться',
+  allPlaced:'Все карточки размещены ✔',
+  greet:'Привет, будущий разработчик! Сегодня мы вспомним инструменты Scratch и узнаем, как наши знания помогают создавать компьютерные игры. Посети все станции Академии и выполни интерактивные задания!',
+  gradeBadge:'3 класс',
+  homeTitle:'Академия<br>разработчиков игр',
+  homeSub:'Моя игра в Scratch',
+  startBtn:'▶ Начать обучение',
+  contBtn:'⏩ Продолжить обучение',
+  homeBtn:'🏠 Главная',
+  mapTitle:'🗺 Карта Академии',
+  cupBtn:'🏆 Кубок',
+  mapAllDone:'Все станции пройдены! Забирай кубок 🏆',
+  mapRec:r=>`Отлично идёшь! Советую станцию ${r+1}.`,
+  mapFirst:'Выбери станцию. Советую начать с первой!',
+  stDone:'✔ Пройдена',
+  stRec:'⭐ Рекомендуем',
+  stTodo:'○ Не пройдена',
+  finTitle:'Академия разработчиков игр пройдена!',
+  finBody:'Поздравляем! Ты вспомнил основные инструменты Scratch, повторил алгоритмы, циклы, управление и взаимодействие персонажей. Теперь ты готов создавать собственные компьютерные игры!',
+  finPill:n=>`⭐ Пройдено ${n} из 10 станций`,
+  finMap:'🗺 Вернуться к карте',
+  finTh:'📖 Повторить теорию',
+  finNew:'↺ Начать заново',
+  resetTitle:'Начать заново?',
+  resetBody:'Весь прогресс и звёзды будут сброшены. Ты уверен?',
+  resetYes:'Да, начать заново',
+  resetNo:'Отмена',
+  noStore:'Сохранение прогресса недоступно в этом браузере — прогресс будет храниться до закрытия страницы.'
+ }
+};
+const U=()=>UI_TXT[LANG];
 
 /* ================= ЗВУК (Web Audio) ================= */
 const Snd=(()=>{let ctx=null,muted=!!Store.get(KEY+'_mute',false);
@@ -309,7 +439,7 @@ function fit(){const s=Math.min(window.innerWidth/1440,window.innerHeight/810);w
 window.addEventListener('resize',fit);
 function toggleFS(){const d=document;try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(e){}}
 function soundIcon(){return Snd.muted?'🔇':'🔊'}
-function toolBtns(){return `<button class="btn ghost icon small" data-act="sound" title="Дыбыс">${soundIcon()}</button><button class="btn ghost icon small" data-act="fs" title="Толық экран">⛶</button>`}
+function toolBtns(){return `<div class="lang-sw"><button data-lang="kk" class="${LANG==='kk'?'on':''}">ҚАЗ</button><button data-lang="ru" class="${LANG==='ru'?'on':''}">РУС</button></div><button class="btn ghost icon small" data-act="sound" title="${U().sndTitle}">${soundIcon()}</button><button class="btn ghost icon small" data-act="fs" title="${U().fsTitle}">⛶</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='sound'){Snd.toggle();$$('[data-act="sound"]').forEach(x=>x.textContent=soundIcon())}
  if(b.dataset.act==='fs'){Snd.click();toggleFS()}});
@@ -398,7 +528,7 @@ function slotL(s){
  if(s.fill){const L=layout(s.kind==='c'?Object.assign({},s.fill,{sub:s.sub||[]}):s.fill);
   return Object.assign({},L,{draw(x,y,o,slots){L.draw(x,y,o,slots);slots.push({id:s.slot,x,y:y+L.top,w:L.w,h:L.rowH,kind:s.kind,filled:true})}})}
  if(s.kind==='c'){const S=stackL(s.sub||[]);const w=210,r=48,m=Math.max(24,S.h),bb=24;
-  return{w,bw:Math.max(w,16+S.bw),h:r+m+bb,rowH:r,top:0,draw(x,y,o,slots){o.push(`<path d="${pC(w,r,m,bb,false)}" transform="translate(${x} ${y})" ${GHOST}/><text x="${x+w/2}" y="${y+24}" dy=".36em" text-anchor="middle" font-size="15" fill="#c07000">? цикл-блогы</text>`);S.draw(x+16,y+r,o,slots);slots.push({id:s.slot,x,y,w,h:r,kind:'c'})}}}
+  return{w,bw:Math.max(w,16+S.bw),h:r+m+bb,rowH:r,top:0,draw(x,y,o,slots){o.push(`<path d="${pC(w,r,m,bb,false)}" transform="translate(${x} ${y})" ${GHOST}/><text x="${x+w/2}" y="${y+24}" dy=".36em" text-anchor="middle" font-size="15" fill="#c07000">${U().loopSlot}</text>`);S.draw(x+16,y+r,o,slots);slots.push({id:s.slot,x,y,w,h:r,kind:'c'})}}}
  const hat=s.kind==='hat',w=hat?240:220,top=hat?20:0;
  return{w,bw:w,h:48+top,rowH:48,top,draw(x,y,o,slots){o.push(`<path d="${hat?pHat(w,48):pStack(w,48)}" transform="translate(${x} ${y+top})" ${GHOST}/><text x="${x+w/2}" y="${y+top+24}" dy=".36em" text-anchor="middle" font-size="15" fill="#c07000">?</text>`);slots.push({id:s.slot,x,y:y+top,w,h:48,kind:s.kind})}}}
 function stackL(list){const Ls=list.map(layout);let hh=0,w=0;Ls.forEach(L=>{hh+=L.h;w=Math.max(w,L.bw)});return{w,bw:w,h:hh,draw(x,y,o,slots){let yy=y;Ls.forEach(L=>{L.draw(x,yy,o,slots);yy+=L.h})}}}
@@ -508,7 +638,7 @@ window.addEventListener('keydown',e=>{const k=KMAP[e.key];if(!k||!FOCUS||!LIVE.h
 window.addEventListener('keyup',e=>{const k=KMAP[e.key];if(k)KEYS.delete(k)});
 class Stage{
  constructor(host,o){this.o=o;const W=o.w||360;this.W=W;this.threads=[];this.bds=o.backdrops||['белый'];this.bi=0;this.stageScripts=o.stageScripts||[];
-  this.el=h(`<div class="stagebox"><div class="stg-bar" style="width:${W+4}px"><button class="fl" title="Жасыл жалауша — іске қосу">${'<svg width="26" height="26" viewBox="0 0 28 28">'+flagIcon(0,0)+'</svg>'}</button><button class="sp" title="Тоқтату">${'<svg width="24" height="24" viewBox="0 0 24 24">'+stopIcon(0,0)+'</svg>'}</button><span class="ttl">${esc(o.title||'Сахна')}</span></div>
+  this.el=h(`<div class="stagebox"><div class="stg-bar" style="width:${W+4}px"><button class="fl" title="${U().flagTitle}">${'<svg width="26" height="26" viewBox="0 0 28 28">'+flagIcon(0,0)+'</svg>'}</button><button class="sp" title="${U().stopTitle}">${'<svg width="24" height="24" viewBox="0 0 24 24">'+stopIcon(0,0)+'</svg>'}</button><span class="ttl">${esc(o.title||U().stageDef)}</span></div>
   <div class="stage" style="width:${W+4}px;height:${W*.75+4}px"><div class="st-in" style="transform:scale(${W/480})"><div class="bd"></div><svg class="trail" viewBox="0 0 480 360"></svg><div class="sprs"></div>${o.showBdName?'<div class="bd-name"></div>':''}</div></div></div>`);
   this.inner=$('.st-in',this.el);this.bdEl=$('.bd',this.el);this.trailEl=$('.trail',this.el);
   if(o.hideBar)$('.stg-bar',this.el).style.display='none';
@@ -695,14 +825,14 @@ function mountStage(host,o){return new Stage(host,o)}
 /* ================= КАРКАС СТАНЦИИ ================= */
 const STATIONS=[];
 let cur={i:0,mode:'theory',page:0,task:null};
-const GOOD=['Тамаша жұмыс!','Сен Scratch-тің нағыз білгірісің!','Бағдарлама дұрыс жұмыс істейді!','Өз ойыныңды жасауға тағы бір қадам!'];
+const GOOD=()=>U().good;
 function say(msg,kind){const b=$('#st-bub');if(!b)return;b.innerHTML=kind==='hint'?`<span class="fb-hint">💡 ${msg}</span>`:msg;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(kind!=='quiet')robotReact(kind==='hint'?'think':'talk',kind==='hint'?2400:1600)}
 function progText(){return P.done.length}
-function updateProg(){const n=progText();$$('.ptxt').forEach(e=>e.textContent=e.dataset.short?`Өтілді: ${n}/10`:`10 станцияның ${n}-і өтілді`);$$('.prog .bar i').forEach(e=>e.style.width=(n*10)+'%')}
+function updateProg(){const n=progText();$$('.ptxt').forEach(e=>e.textContent=e.dataset.short?U().progShort(n):U().progFull(n));$$('.prog .bar i').forEach(e=>e.style.width=(n*10)+'%')}
 function buildStation(){const s=$('#scr-station');s.innerHTML=`<div class="topbar">
- <button class="btn small gray" id="toMap">🗺 Академия картасына</button>
- <div class="st-name h-font"><div class="ico"></div><div style="min-width:0"><small>10 станцияның <span class="sn"></span>-станциясы</small><span class="stt"></span></div></div>
- <div class="tabs"><button class="tab" data-m="theory">📖 Теория</button><button class="tab" data-m="task">🎯 Тапсырма</button></div>
+ <button class="btn small gray" id="toMap">${U().toMap}</button>
+ <div class="st-name h-font"><div class="ico"></div><div style="min-width:0">${U().stOf}<span class="stt"></span></div></div>
+ <div class="tabs"><button class="tab" data-m="theory">${U().tabTheory}</button><button class="tab" data-m="task">${U().tabTask}</button></div>
  <div class="prog"><span class="ptxt" data-short="1"></span><div class="bar" style="width:80px"><i></i></div></div>${toolBtns()}</div>
  <div id="st-main"><div class="panel" id="panel"></div></div>
  <div class="actionbar"><div id="rslot"></div><div class="bubble" id="st-bub"></div><div class="actions" id="st-act"></div></div>`;
@@ -717,23 +847,23 @@ function renderTheory(){clearLive();const st=STATIONS[cur.i],pg=st.theory[cur.pa
  else{panel.innerHTML=`<div class="th anim ${pg.wide?'wide':''}"><div class="th-text"><h2 class="h-font">${pg.title}</h2><div class="tx">${pg.text}</div></div><div class="th-vis"></div></div>`;
   const v=$('.th-vis',panel);if(typeof pg.vis==='function')pg.vis(v);else v.innerHTML=pg.vis||''}
  const n=st.theory.length,act=$('#st-act');
- act.innerHTML=`<div class="pager"><button class="btn small purple" id="pPrev" ${cur.page===0?'disabled':''}>‹ Артқа</button><div class="dots">${st.theory.map((_,k)=>`<i class="${k===cur.page?'on':''}" data-k="${k}"></i>`).join('')}</div><span>${cur.page+1} / ${n}</span>
- ${cur.page<n-1?`<button class="btn small purple" id="pNext">Алға ›</button>`:`<button class="btn small orange pulse" id="pTask">🎯 Тапсырмаға</button>`}</div>`;
+ act.innerHTML=`<div class="pager"><button class="btn small purple" id="pPrev" ${cur.page===0?'disabled':''}>${U().prev}</button><div class="dots">${st.theory.map((_,k)=>`<i class="${k===cur.page?'on':''}" data-k="${k}"></i>`).join('')}</div><span>${cur.page+1} / ${n}</span>
+ ${cur.page<n-1?`<button class="btn small purple" id="pNext">${U().next}</button>`:`<button class="btn small orange pulse" id="pTask">${U().toTask}</button>`}</div>`;
  const go=k=>{cur.page=k;Snd.page();renderTheory()};
  $('#pPrev').onclick=()=>{if(cur.page>0)go(cur.page-1)};if($('#pNext'))$('#pNext').onclick=()=>go(cur.page+1);if($('#pTask'))$('#pTask').onclick=()=>{Snd.click();setMode('task')};
  $('.dots',act).onclick=e=>{const d=e.target.closest('i');if(d)go(+d.dataset.k)};
- say(pg.say||'Мұқият оқы және мысалдардағы жасыл жалаушаны бас!','quiet')}
+ say(pg.say||U().defaultTheorySay,'quiet')}
 function renderTask(){clearLive();const st=STATIONS[cur.i],T=st.task,panel=$('#panel');
  panel.innerHTML=`<div class="tk"><div class="tk-head"><h2 class="h-font">🎯 ${T.title}</h2><div class="ins">${T.ins}</div></div><div class="tk-body"></div></div>`;
  cur.task=T.mount($('.tk-body',panel),{say});
- const act=$('#st-act');act.innerHTML=`<button class="btn small gray" id="tTheory" style="display:none">📖 Теория</button><button class="btn small orange" id="tRetry" style="display:none">↺ Қайта байқап көру</button><button class="btn green" id="tCheck">✔ Тексеру</button><button class="btn small purple" id="tNext">${cur.i<9?'Келесі станция ›':'🏆 Қорытынды'}</button>`;
- $('#tCheck').onclick=doCheck;$('#tRetry').onclick=()=>{Snd.click();$('#tRetry').style.display='none';$('#tTheory').style.display='none';$('#panel').classList.remove('ok');if(cur.task.retry)cur.task.retry();say('Тағы бір рет байқап көр — қолыңнан келеді!','quiet');$('#tCheck').disabled=false};
+ const act=$('#st-act');act.innerHTML=`<button class="btn small gray" id="tTheory" style="display:none">${U().tabTheory}</button><button class="btn small orange" id="tRetry" style="display:none">${U().retry}</button><button class="btn green" id="tCheck">${U().check}</button><button class="btn small purple" id="tNext">${cur.i<9?U().nextSt:U().results}</button>`;
+ $('#tCheck').onclick=doCheck;$('#tRetry').onclick=()=>{Snd.click();$('#tRetry').style.display='none';$('#tTheory').style.display='none';$('#panel').classList.remove('ok');if(cur.task.retry)cur.task.retry();say(U().retrySay,'quiet');$('#tCheck').disabled=false};
  $('#tTheory').onclick=()=>{Snd.click();cur.page=0;setMode('theory')};
  $('#tNext').onclick=()=>{Snd.click();if(cur.i<9)openStation(cur.i+1);else if(P.done.length===10)showFinal();else showMap()};
- say(isDone(cur.i)?'Сен бұл станциядан өтіп қойдың ⭐ Тапсырманы тағы бір рет орындауыңа болады!':(T.say||'Тапсырманы орындап, «Тексеру» батырмасын бас.'),'quiet')}
+ say(isDone(cur.i)?U().doneTaskSay:(T.say||U().defTaskSay),'quiet')}
 function doCheck(){const r=cur.task.check();if(r.ok){success()}else{Snd.soft();say(r.hint,'hint');if(!r.incomplete){$('#tRetry').style.display='';$('#tTheory').style.display=''}}}
 function success(){const i=cur.i,first=!isDone(i);$('#panel').classList.add('ok');$('#tCheck').disabled=true;$('#tRetry').style.display='none';$('#tTheory').style.display='none';
- Snd.success();robotReact('happy',3000);const msg=GOOD[Math.floor(Math.random()*GOOD.length)];say('🎉 '+msg+(cur.task.okText?' '+cur.task.okText:''),'quiet');
+ Snd.success();robotReact('happy',3000);const gArr=GOOD();const msg=gArr[Math.floor(Math.random()*gArr.length)];say('🎉 '+msg+(cur.task.okText?' '+cur.task.okText:''),'quiet');
  const ban=h(`<div class="success-banner h-font">${msg}</div>`);$('#app').appendChild(ban);setTimeout(()=>ban.remove(),2300);
  FX.burst(720,330,70);
  if(first){P.done.push(i);saveP()}
@@ -741,7 +871,7 @@ function success(){const i=cur.i,first=!isDone(i);$('#panel').classList.add('ok'
  $('#tNext').classList.add('pulse');
  if(cur.task.onSuccess)setTimeout(()=>{if(cur.mode==='task')cur.task.onSuccess()},500);
  if(P.done.length===10&&(first||i===9))setTimeout(()=>{if(cur.mode==='task'&&cur.i===i)showFinal()},i===9?6500:4200);
- else if(i===9)setTimeout(()=>{if(cur.mode==='task'&&cur.i===9)modal('Соңғы станция өтілді!',`Академия кубогын алу үшін қалған станциялардан да өт. Қалғаны: ${10-P.done.length}.`,[['🗺 Картаға','purple',showMap],['Қалу','gray',null]])},5000)}
+ else if(i===9)setTimeout(()=>{if(cur.mode==='task'&&cur.i===9)modal(U().lastStTitle,U().lastStBody(10-P.done.length),[[U().toMapBtn,'purple',showMap],[U().stayBtn,'gray',null]])},5000)}
 function appXY(el){const a=$('#app').getBoundingClientRect(),r=el.getBoundingClientRect();return{x:(r.left-a.left)/window.S+r.width/2/window.S,y:(r.top-a.top)/window.S+r.height/2/window.S}}
 function flyStar(done){Snd.star();const s=h(`<div class="flystar">${STAR_SVG}</div>`);$('#app').appendChild(s);const t=$('.screen.active .prog');const to=t?appXY(t):{x:1200,y:35};
  s.animate([{left:'675px',top:'300px',transform:'scale(.2) rotate(0)'},{left:'675px',top:'260px',transform:'scale(1.8) rotate(180deg)',offset:.35},{left:(to.x-45)+'px',top:(to.y-45)+'px',transform:'scale(.4) rotate(540deg)'}],{duration:1500,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{s.remove();done&&done()}}
@@ -750,11 +880,605 @@ function modal(title,text,btns){const m=h(`<div class="modal-bg"><div class="mod
 
 /* ---------- общий помощник: задание со слотами ---------- */
 function itemHTML(it){return it.block?blk(it.block,it.sc||.72):`<span>${it.html}</span>`}
-function poolHTML(board,cls){return board.free().map(id=>{const it=board.items[id];return `<div class="itm ${it.block?'':'txt'} ${cls||''}" data-item="${id}">${itemHTML(it)}</div>`}).join('')||'<div style="color:#8a93c9;font-weight:700;font-size:15px;padding:6px">Барлық карточкалар орналастырылды ✔</div>'}
+function poolHTML(board,cls){return board.free().map(id=>{const it=board.items[id];return `<div class="itm ${it.block?'':'txt'} ${cls||''}" data-item="${id}">${itemHTML(it)}</div>`}).join('')||'<div style="color:#8a93c9;font-weight:700;font-size:15px;padding:6px">${U().allPlaced}</div>'}
 function slotFill(board,slot){const id=board.placed[slot];if(!id)return'';const it=board.items[id];return `<div class="itm ${it.block?'':'txt'}" data-item="${id}" data-from="${slot}">${itemHTML(it)}</div>`}
 </script>
+
 <script>
-/* ---------- дополнения к движку ---------- */
+const STATIONS_DATA={ru:[],kk:[]};
+(function(STATIONS){
+ART.bug=[{name:'жук',r:22,svg:`<ellipse cx="-2" cy="0" rx="22" ry="18" fill="#ff4b4b" stroke="#8a1c1c" stroke-width="2.5"/><path d="M-24 0 H20" stroke="#8a1c1c" stroke-width="2.5"/><circle cx="-10" cy="-8" r="4" fill="#3b0d0d"/><circle cx="-10" cy="8" r="4" fill="#3b0d0d"/><circle cx="6" cy="-9" r="3.5" fill="#3b0d0d"/><circle cx="6" cy="9" r="3.5" fill="#3b0d0d"/><circle cx="24" cy="0" r="9" fill="#2b2b3a"/><circle cx="27" cy="-4" r="2.5" fill="#fff"/><circle cx="27" cy="4" r="2.5" fill="#fff"/><path d="M30 -6 Q38 -14 40 -10 M30 6 Q38 14 40 10" stroke="#2b2b3a" stroke-width="2" fill="none"/>`}];
+Stage.prototype.run=function(spName,list){const sp=spName?this.spr(spName):{stage:true,name:'Сцена'};this.threads.push({sp,sc:list,gen:this.runList(sp,list)});this.wake()};
+function timers(){const T=[];CLEANUPS.push(()=>T.forEach(clearTimeout));return(f,ms)=>{const id=setTimeout(f,ms);T.push(id);return id}}
+function scriptSlots(host,list,board,sc){const R=renderStack(list,sc);
+ host.innerHTML=`<div style="position:relative;width:${R.w}px;height:${R.h}px">${R.svg}${R.slots.map(s=>{const id=board.placed[s.id];return `<div class="ovl ${id?'':'empty'}" data-slot="${s.id}" ${id?`data-item="${id}" data-from="${s.id}"`:''} style="left:${s.x-5}px;top:${s.y-5}px;width:${s.w+10}px;height:${s.h+10}px"></div>`}).join('')}</div>`}
+const fillOf=(board,slot)=>board.placed[slot]?board.items[board.placed[slot]].block:null;
+function markSlots(root,res){$$('[data-slot]',root).forEach(e=>{e.classList.remove('right','wrong');if(e.dataset.slot in res)e.classList.add(res[e.dataset.slot]?'right':'wrong')})}
+const ICO={
+ world:`<svg viewBox="0 0 40 40"><circle cx="30" cy="10" r="5" fill="#ffe27a"/><path d="M2 32 L14 14 L22 26 L28 18 L38 32Z" fill="#fff"/><path d="M2 36 H38" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+ chars:`<svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="20" rx="8" fill="#fff"/><circle cx="15" cy="18" r="3" fill="#6a3ccf"/><circle cx="25" cy="18" r="3" fill="#6a3ccf"/><path d="M20 8 V3" stroke="#fff" stroke-width="3"/><circle cx="20" cy="3" r="2.5" fill="#ffe27a"/><rect x="12" y="29" width="16" height="9" rx="3" fill="#fff"/></svg>`,
+ anim:`<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4" fill="#fff"/><g fill="#c2185b"><rect x="6" y="10" width="4" height="4"/><rect x="6" y="18" width="4" height="4"/><rect x="6" y="26" width="4" height="4"/><rect x="30" y="10" width="4" height="4"/><rect x="30" y="18" width="4" height="4"/><rect x="30" y="26" width="4" height="4"/></g><path d="M16 14 L26 20 L16 26Z" fill="#ff4f97"/></svg>`,
+ algo:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="6" rx="9" ry="4.5" fill="#fff"/><path d="M20 10 V14" stroke="#fff" stroke-width="2.5"/><rect x="10" y="14" width="20" height="8" rx="1.5" fill="#fff"/><path d="M20 22 V25" stroke="#fff" stroke-width="2.5"/><path d="M20 25 L30 31 L20 37 L10 31Z" fill="#ffe27a"/></svg>`,
+ loop:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#fff"/><ellipse cx="20" cy="20" rx="18" ry="6" fill="none" stroke="#ffe27a" stroke-width="3" transform="rotate(-20 20 20)"/><path d="M15 17 A6 6 0 1 1 15 23" stroke="#ff8a1f" stroke-width="3" fill="none"/><path d="M12 20 L15 23 L18 20" stroke="#ff8a1f" stroke-width="3" fill="none"/></svg>`,
+ ctrl:`<svg viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="18" rx="9" fill="#fff"/><path d="M10 21 h8 M14 17 v8" stroke="#2f6fd6" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="18" r="2.5" fill="#ff4f97"/><circle cx="31" cy="23" r="2.5" fill="#4cd964"/></svg>`,
+ touch:`<svg viewBox="0 0 40 40"><circle cx="13" cy="22" r="9" fill="#fff"/><circle cx="28" cy="22" r="8" fill="#ffe27a"/><path d="M20 6 L22 12 L28 11 L23 15 L26 20 L20 17 L15 20 L17 15 L12 11 L18 12Z" fill="#ff4f97"/></svg>`,
+ msg:`<svg viewBox="0 0 40 40"><rect x="5" y="11" width="30" height="20" rx="3" fill="#fff"/><path d="M5 12 L20 23 L35 12" stroke="#cc9900" stroke-width="2.5" fill="none"/><circle cx="33" cy="9" r="5" fill="#ff4f97"/></svg>`,
+ build:`<svg viewBox="0 0 40 40"><path d="M5 8 h12 v4 a3 3 0 0 0 6 0 v-4 h12 v12 h-4 a3 3 0 0 0 0 6 h4 v10 h-30z" fill="#fff"/><circle cx="14" cy="22" r="4" fill="#59c059"/><path d="M24 26 l4 4 l6 -8" stroke="#4c97ff" stroke-width="3" fill="none"/></svg>`,
+ path:`<svg viewBox="0 0 40 40"><path d="M6 36 C6 22 34 26 30 12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="1 8"/><path d="M28 4 V16" stroke="#fff" stroke-width="2.5"/><path d="M29 4 h9 l-3 3.5 l3 3.5 h-9z" fill="#ffe27a"/><circle cx="7" cy="34" r="4" fill="#4cd964"/></svg>`};
+
+/* =========================================================
+   СТАНЦИЯ 1. ИГРОВОЙ МИР
+   ========================================================= */
+STATIONS.push({name:'Игровой мир',color:'linear-gradient(135deg,#36d1dc,#5b86e5)',glow:'#5bc8ff',icon:ICO.world,
+ ill:()=>`<div style="position:relative;width:100%;height:100%"><div style="position:absolute;left:12%;top:16%;width:56%;height:62%;transform:rotate(-8deg);border:3px solid #fff;border-radius:8px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.3)">${bdSVG('лес')}</div><div style="position:absolute;left:24%;top:22%;width:56%;height:62%;transform:rotate(2deg);border:3px solid #fff;border-radius:8px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.3)">${bdSVG('город')}</div><div style="position:absolute;left:36%;top:28%;width:56%;height:62%;transform:rotate(10deg);border:3px solid #fff;border-radius:8px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.3)">${bdSVG('космос')}</div></div>`,bg:'linear-gradient(135deg,#1e88e5,#64b5f6)',
+ theory:[
+ {title:'Сцена и фон',say:'Сцена — как театр, а фоны — как декорации!',
+  text:`<div class="def"><b>Сцена</b> — это область в правой верхней части окна Scratch. На сцене выполняется программа: персонажи двигаются, говорят и играют.</div>
+  <p>Ширина сцены — <b>480 шагов</b>, высота — <b>360 шагов</b>. Над сценой находятся <b>зелёный флажок</b> (запуск программы) и красная кнопка <b>«Стоп»</b>.</p>
+  <div class="def"><b>Фон</b> — это картинка, которая видна на сцене позади всех персонажей.</div>
+  <p><b>Чем отличаются?</b> Сцена в проекте <b>одна</b>, а фонов у неё может быть <b>много</b>. Сцена — как театральная сцена, а фоны — как сменные декорации на ней.</p>`,
+  vis:`${scratchUI({scale:1.03,hl:['stage','stagePanel'],bd:'лес',marks:[['stage','СЦЕНА',8,8],['stagePanel','ФОНЫ',-14,-28]],code:[B.flag(),B.backdrop('Лес')],palTitle:'Внешний вид',palette:[B.backdrop('Лес'),B.nextBackdrop(),B.say('Привет!',2)]})}<div class="cap">Окно Scratch 3.0: сцена и область «Сцена» с фонами выделены</div>`},
+ {title:'Как выбрать или создать фон',say:'Наведи мышку на кнопку «Выбрать фон» — появится меню.',
+  text:`<p>Справа внизу, в области <b>«Сцена»</b>, есть синяя кнопка <b>«Выбрать фон»</b>. Если навести на неё мышку, появится меню:</p>
+  <ul><li>🔍 <b>Выбрать фон</b> — открыть <b>библиотеку</b> готовых фонов. Они разложены по темам: «Космос», «Под водой», «На улице» и другие.</li>
+  <li>🖌 <b>Нарисовать</b> — создать <b>собственный фон</b> в графическом редакторе.</li>
+  <li>✨ <b>Сюрприз</b> — Scratch выберет случайный фон.</li>
+  <li>⬆ <b>Загрузить фон</b> — взять картинку с компьютера.</li></ul>
+  <div class="note">В библиотеке достаточно щёлкнуть по картинке — и фон появится на сцене.</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:26px;align-items:center">
+   <div class="card" style="width:250px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px">${[['🔍','Выбрать фон'],['🖌','Нарисовать'],['✨','Сюрприз'],['⬆','Загрузить фон']].map(([i,t],k)=>`<div style="display:flex;align-items:center;gap:10px;width:100%;animation:cardIn .5s ${k*.12}s backwards"><span style="width:46px;height:46px;border-radius:50%;background:#4C97FF;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #3373cc">${i}</span><b style="font-size:17px;color:#2a3290">${t}</b></div>`).join('')}
+   <div style="width:62px;height:62px;border-radius:50%;background:#4C97FF;box-shadow:0 0 0 6px rgba(76,151,255,.3);display:flex;align-items:center;justify-content:center;margin-top:6px"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="#fff"/><path d="M5 17 L10 11 L13 14 L16 10 L19 17Z" fill="#4C97FF"/><circle cx="8" cy="9" r="1.8" fill="#4C97FF"/></svg></div><b style="color:#4C97FF">Кнопка «Выбрать фон»</b></div>
+   <div class="card" style="width:440px;padding:14px"><h4>📚 Библиотека фонов</h4><div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px">${['Все','Фэнтези','Музыка','Спорт','На улице','В помещении','Космос','Под водой','Узоры'].map((c,i)=>`<span style="font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px;${i===0?'background:#855CD6;color:#fff':'background:#eef0fb;color:#575e75'}">${c}</span>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="lib">${[['лес','Лес'],['город','Город'],['космос','Космос'],['море','Под водой'],['поле','Луг'],['белый','Белый фон']].map(([k,n])=>`<div class="libi" data-b="${k}" style="cursor:pointer;border:2px solid #d9dceb;border-radius:10px;overflow:hidden;background:#fff;transition:.2s"><div style="height:80px">${bdSVG(k)}</div><div style="font-size:14px;font-weight:700;text-align:center;padding:3px;color:#575e75">${n}</div></div>`).join('')}</div>
+   <div class="cap" style="margin-top:8px">Щёлкни по картинке — так выбирают фон</div></div></div>`;
+   $('#lib',el).onclick=e=>{const t=e.target.closest('.libi');if(!t)return;Snd.drop();$$('.libi',el).forEach(x=>x.style.borderColor='#d9dceb');t.style.borderColor='#4cd964';say('Фон «'+t.textContent.trim()+'» добавлен на сцену!','quiet')}}},
+ {title:'Редактируем фоны',say:'Нажимай на фоны в списке слева — они будут меняться!',
+  text:`<p>Чтобы изменить фон, щёлкни по <b>Сцене</b> справа внизу и открой вкладку <b>«Фоны»</b>. Когда выбрана сцена, вкладка «Костюмы» называется «Фоны».</p>
+  <p>Слева — <b>список фонов</b>: у каждого есть номер и имя. Справа — <b>графический редактор</b>: кисть, линия, круг, прямоугольник, заливка, текст и ластик.</p>
+  <p><b>Несколько фонов.</b> Каждый новый фон добавляется в конец списка. Порядок можно менять, перетаскивая фоны мышкой.</p>
+  <div class="note">Давай фонам понятные имена: «Лес», «Город», «Космос». Тогда в блоке легко выбрать нужный фон.</div>`,
+  vis:el=>{const L=[['Лес','лес'],['Город','город'],['Космос','космос']];
+   el.innerHTML=`<div style="width:640px;height:420px;background:#fff;border:2px solid #d9dceb;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(30,40,110,.25);font-family:'Helvetica Neue',Arial">
+   <div style="position:absolute;left:0;top:0;right:0;height:34px;background:#e8edf8;display:flex;gap:4px;padding:5px 6px 0">${['▤ Код','🖌 Фоны','♪ Звуки'].map((t,i)=>`<div style="padding:5px 16px;border-radius:8px 8px 0 0;font-size:14px;font-weight:700;${i===1?'background:#fff;color:#855CD6':'color:#6a7196'}">${t}</div>`).join('')}</div>
+   <div id="bdl" style="position:absolute;left:0;top:34px;width:120px;bottom:0;border-right:1px solid #e3e6f0;padding:8px">${L.map(([n,k],i)=>`<div class="bdi" data-i="${i}" style="cursor:pointer;position:relative;border:3px solid ${i===0?'#855CD6':'#d9dceb'};border-radius:9px;margin-bottom:8px;overflow:hidden"><span style="position:absolute;left:4px;top:2px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000">${i+1}</span><div style="height:62px">${bdSVG(k)}</div><div style="font-size:13px;text-align:center;color:#575e75;font-weight:700">${n}</div></div>`).join('')}
+   <div style="position:absolute;left:38px;bottom:12px;width:44px;height:44px;border-radius:50%;background:#855CD6;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center">+</div></div>
+   <div style="position:absolute;left:130px;top:44px;font-size:13px;color:#575e75">Фон <span id="bdn" style="border:1px solid #c9cde0;border-radius:10px;padding:2px 12px">Лес</span></div>
+   <div style="position:absolute;left:130px;top:76px;display:grid;grid-template-columns:32px 32px;gap:5px">${TOOLS.map(t=>`<div title="${t[1]}" style="width:32px;height:32px;border:1px solid #e3e6f0;border-radius:6px;display:flex;align-items:center;justify-content:center">${toolIcon(t[0])}</div>`).join('')}</div>
+   <div id="bdc" style="position:absolute;left:210px;top:76px;width:410px;height:308px;border:1px solid #d9dceb;border-radius:6px;overflow:hidden">${bdSVG('лес')}</div></div><div class="cap">Вкладка «Фоны»: список фонов и графический редактор</div>`;
+   $('#bdl',el).onclick=e=>{const t=e.target.closest('.bdi');if(!t)return;Snd.click();const i=+t.dataset.i;$$('.bdi',el).forEach((x,k)=>x.style.borderColor=k===i?'#855CD6':'#d9dceb');$('#bdc',el).innerHTML=bdSVG(L[i][1]);$('#bdn',el).textContent=L[i][0]}}},
+ {title:'Программируем смену фонов',wide:true,say:'Нажми на зелёный флажок над сценой!',
+  text:`<p>Блоки для фонов находятся в категории <span class="chip c-looks">Внешний вид</span>:</p>
+  <ul><li><b>переключить фон на [ ]</b> — сразу включает выбранный фон;</li><li><b>следующий фон</b> — включает фон, который стоит в списке следующим. После последнего снова идёт первый.</li></ul>
+  <p>В категории <span class="chip c-events">События</span> есть блок <b>когда фон меняется на [ ]</b>. Он запускает программу, когда появляется нужный фон.</p>
+  <div class="note">🎮 <b>Локации и уровни.</b> Каждый фон — новое место в игре: лес, город, космос. Сменился фон — начался новый уровень!</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:22px;align-items:center"><div style="display:flex;flex-direction:column;gap:12px">${codeBox([B.flag(),B.backdrop('Лес'),B.wait(2),B.nextBackdrop(),B.wait(2),B.nextBackdrop()],.74,'Сцена')}${codeBox([B.bdSwitched('Космос'),B.say('Ура, я в космосе!',2)],.74,'Спрайт «Бит»')}</div><div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:420,backdrops:['Лес','Город','Космос'],showBdName:true,title:'Сцена: 3 фона',stageScripts:[[B.flag(),B.backdrop('Лес'),B.wait(2),B.nextBackdrop(),B.wait(2),B.nextBackdrop()]],
+    sprites:[{name:'Бит',art:'bot',x:-120,y:-90,size:80,scripts:[[B.bdSwitched('Космос'),B.say('Ура, я в космосе!',2)]]}]})}}
+ ],
+ task:{title:'Смени игровой мир',ins:'Сейчас на сцене фон <b>«Лес»</b>. Выбери блок, который переключит сцену на фон <b>«Космос»</b>, и нажми «Проверить».',
+  mount(body,T){const opts=shuffle([{id:'ok',b:B.backdrop('Космос')},{id:'city',b:B.backdrop('Город')},{id:'cost',b:B.costume('Космос')},{id:'next',b:B.nextBackdrop()}]);
+   body.innerHTML=`<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center" id="ch">${opts.map((o,i)=>`<div class="choice" data-id="${o.id}"><span class="lt">${'АБВГ'[i]}</span>${blk(o.b,.95)}</div>`).join('')}</div><div id="sh" style="display:flex;align-items:center"></div>`;
+   const stg=mountStage($('#sh',body),{w:480,backdrops:['Лес','Город','Космос','Море'],showBdName:true,title:'Фоны: Лес, Город, Космос, Море',sprites:[{name:'Бит',art:'bot',x:-140,y:-90,size:80}]});
+   let sel=null;$('#ch',body).onclick=e=>{const c=e.target.closest('.choice');if(!c)return;Snd.pick();sel=c.dataset.id;$$('.choice',body).forEach(x=>{x.classList.remove('right','wrong');x.classList.toggle('sel',x===c)})};
+   const hints={city:'Этот блок включит фон «Город». Посмотри, какое имя написано в окошке блока!',cost:'Этот блок меняет костюм спрайта, а не фон сцены. Фоны переключают другим блоком.',next:'«Следующий фон» включит фон, который идёт после «Леса» в списке, — это «Город».'};
+   return{check(){if(!sel)return{ok:false,incomplete:true,hint:'Сначала выбери один из блоков.'};const c=$(`.choice[data-id="${sel}"]`,body);const b=opts.find(o=>o.id===sel).b;stg.reset();stg.run(sel==='cost'?'Бит':null,[b]);
+     if(sel==='ok'){c.classList.add('right');return{ok:true}}c.classList.add('wrong');return{ok:false,hint:hints[sel]}},
+    retry(){sel=null;$$('.choice',body).forEach(x=>x.classList.remove('sel','right','wrong'));stg.stopAll();stg.reset()},
+    onSuccess(){stg.run('Бит',[B.say('Ура! Мы в космосе!',3)])}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 2. СОЗДАТЕЛИ ПЕРСОНАЖЕЙ
+   ========================================================= */
+STATIONS.push({name:'Создатели персонажей',color:'linear-gradient(135deg,#a770ef,#6a3ccf)',glow:'#c59bff',icon:ICO.chars,bg:'linear-gradient(135deg,#7e57c2,#b39ddb)',
+ ill:()=>`<div style="display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;height:100%;padding-bottom:10px">${artIcon('zefi',78)}${artIcon('bot',96)}${artIcon('ball',54)}${artIcon('star',58)}</div>`,
+ theory:[
+ {title:'Что такое спрайт',say:'Каждый герой и каждый предмет в игре — это спрайт!',
+  text:`<div class="def"><b>Спрайт</b> — это объект на сцене, который умеет выполнять команды: двигаться, менять внешний вид, говорить и издавать звуки.</div>
+  <p><b>Спрайтами могут быть:</b></p><ul><li>персонажи — герои, животные, роботы;</li><li>предметы — мяч, яблоко, звезда;</li><li>препятствия и цели — стена, финишный флажок;</li><li>кнопки и надписи.</li></ul>
+  <p>У каждого спрайта есть <b>свои программы, костюмы и звуки</b>. Все спрайты проекта видны в <b>списке спрайтов</b> под сценой.</p>`,
+  vis:`<div style="display:grid;grid-template-columns:repeat(3,190px);gap:16px">${[['bot','Бит','персонаж'],['zefi','Зефирка','персонаж'],['ball','Мяч','предмет'],['apple','Яблоко','предмет'],['rocket','Ракета','транспорт'],['flag','Финиш','цель игры']].map(([a,n,t],i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;animation:cardIn .5s ${i*.1}s backwards"><div class="floaty" style="--r:0deg;animation-delay:${i*.4}s">${artIcon(a,110)}</div><b style="font-size:19px;color:#2a3290">${n}</b><span style="font-size:15px;color:#7a5fd0;font-weight:700">${t}</span></div>`).join('')}</div><div class="cap">Все эти объекты — спрайты</div>`},
+ {title:'Как добавить спрайт',say:'Кнопка «Выбрать спрайт» — внизу списка спрайтов.',
+  text:`<p>Внизу справа в <b>списке спрайтов</b> есть синяя кнопка <b>«Выбрать спрайт»</b>. Наведи на неё мышку:</p>
+  <ul><li>🔍 <b>Выбрать спрайт</b> — взять готового героя из <b>библиотеки</b>;</li><li>🖌 <b>Нарисовать</b> — создать <b>своего персонажа</b> в графическом редакторе;</li><li>✨ <b>Сюрприз</b> — случайный спрайт;</li><li>⬆ <b>Загрузить спрайт</b> — с компьютера.</li></ul>
+  <p><b>Как изменить имя.</b> Над списком спрайтов есть поле <b>«Спрайт»</b>. Щёлкни по нему и напечатай новое имя, например «Бит».</p>`,
+  vis:`${scratchUI({scale:1.03,hl:['addSprite','spriteInfo'],marks:[['addSprite','Выбрать спрайт',-150,-6],['spriteInfo','Имя и свойства',0,-26]],stageSprites:[['bot',-40,-30,100],['ball',80,-60,70],['star',100,80,60]]})}<div class="cap">Кнопка «Выбрать спрайт» и поле с именем спрайта</div>`},
+ {title:'Размер, положение, направление',say:'Двигай ползунки или перетащи Бита мышкой по сцене!',
+  text:`<p>Над списком спрайтов — <b>панель свойств</b> выбранного спрайта:</p>
+  <ul><li><b>x</b> и <b>y</b> — положение спрайта на сцене;</li><li><b>Показать</b> — виден спрайт или спрятан;</li><li><b>Размер</b> — 100 значит обычный размер, 50 — в 2 раза меньше, 200 — в 2 раза больше;</li><li><b>Направление</b> — куда смотрит спрайт: 90 — вправо, −90 — влево, 0 — вверх, 180 — вниз.</li></ul>
+  <div class="note">Положение можно менять и мышкой: просто перетащи спрайт по сцене.</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:22px;align-items:center"><div id="sh"></div><div class="card" style="width:330px;display:flex;flex-direction:column;gap:12px;padding:16px">
+   <h4>⚙ Свойства спрайта «Бит»</h4>${[['size','Размер',20,200,100],['x','x',-200,200,0],['y','y',-140,140,0],['dir','Направление',-180,180,90]].map(([k,n,a,b,v])=>`<label class="slider-row"><span style="width:118px">${n}</span><input type="range" min="${a}" max="${b}" value="${v}" data-k="${k}"><output>${v}</output></label>`).join('')}
+   <button class="btn small gray" id="rs">↺ Сбросить</button></div></div>`;
+   const stg=mountStage($('#sh',el),{w:420,hideBar:true,backdrops:['поле'],sprites:[{name:'Бит',art:'bot',x:0,y:0}]});const sp=stg.sprites[0];
+   const sync=()=>{$$('input',el).forEach(i=>{const v=Math.round(i.dataset.k==='size'?sp.size:i.dataset.k==='dir'?sp.dir:sp[i.dataset.k]);i.value=v;i.nextElementSibling.textContent=v})};
+   $$('input',el).forEach(i=>i.oninput=()=>{const v=+i.value;if(i.dataset.k==='size')sp.size=v;else if(i.dataset.k==='dir')sp.dir=v;else sp[i.dataset.k]=v;i.nextElementSibling.textContent=v;stg.render()});
+   $('#rs',el).onclick=()=>{Snd.click();stg.reset();sync()};
+   let d=null;sp.el.style.cursor='grab';sp.el.addEventListener('pointerdown',e=>{e.preventDefault();d={x:e.clientX,y:e.clientY,sx:sp.x,sy:sp.y}});
+   const mv=e=>{if(!d)return;const k=480/(420*window.S);sp.x=Math.max(-220,Math.min(220,d.sx+(e.clientX-d.x)*k));sp.y=Math.max(-160,Math.min(160,d.sy-(e.clientY-d.y)*k));stg.render();sync()},upf=()=>d=null;
+   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',upf);CLEANUPS.push(()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',upf)})}},
+ {title:'Удалить, дублировать, нарисовать',wide:true,say:'Графический редактор — это мастерская художника внутри Scratch.',
+  text:`<p>Щёлкни по спрайту в списке <b>правой кнопкой мыши</b> — появится меню:</p>
+  <ul><li><b>дублировать</b> — создать копию спрайта со всеми его программами, костюмами и звуками (например, «Звезда2»);</li><li><b>удалить</b> — убрать спрайт из проекта. Ещё у выбранного спрайта есть значок корзины.</li></ul>
+  <div class="def"><b>Графический редактор</b> открывается на вкладке «Костюмы». В нём рисуют новых персонажей и изменяют готовых.</div>
+  <p>Инструменты: выбрать, изменить форму, кисть, ластик, заливка, текст, линия, круг, прямоугольник.</p>`,
+  vis:`<div style="display:flex;gap:20px;align-items:center"><div class="card" style="width:230px;padding:12px"><div style="display:flex;justify-content:center">${artIcon('star',86)}</div><div style="text-align:center;font-weight:800;color:#2a3290">Звезда</div>
+   <div style="margin-top:8px;border:1px solid #c9cde0;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.2);overflow:hidden;font-size:16px">${['дублировать','экспортировать','удалить'].map((t,i)=>`<div style="padding:8px 12px;${i===0?'background:#e9f1fc;font-weight:800;color:#4c97ff':''}${i===2?'color:#e5484d':''}">${t}</div>`).join('')}</div><div class="cap" style="margin-top:6px">Меню по правой кнопке мыши</div></div>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:8px">${paintUI({scale:1.12})}<div style="display:flex;flex-wrap:wrap;gap:6px;max-width:540px;justify-content:center">${TOOLS.map(t=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #d9dceb;border-radius:10px;padding:2px 8px;font-size:14px;font-weight:700;color:#575e75">${toolIcon(t[0])}${t[1]}</span>`).join('')}</div></div></div>`}
+ ],
+ task:{title:'Знаток интерфейса',ins:'Перетащи подписи к нужным местам окна Scratch (или нажми на подпись, а потом — на пустую рамку).',
+  mount(body,T){const items=[{id:'stage',html:'Сцена'},{id:'sprites',html:'Список спрайтов'},{id:'add',html:'Кнопка «Выбрать спрайт»'},{id:'cost',html:'Вкладка «Костюмы»'},{id:'cat',html:'Категории блоков'}];
+   const board=new Board(shuffle(items));const SC=1;
+   const SLOTS={stage:[528,136,'',190],sprites:[478,334,'',200],add:[434,394,'➜',200],cost:[60,64,'⬆',170]};
+   const AR={stage:'stage',sprites:'sprites',add:'addSprite',cost:'costumesTab'};
+   body.innerHTML=`<div id="ui" style="position:relative;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:14px"><div class="pool" data-pool="1" id="pool" style="flex:1;align-content:flex-start"></div><div class="note" style="font-size:16px">💡 Розовые пунктирные рамки выделяют области окна. Белые рамки со знаком «?» — места для подписей. Одна подпись лишняя!</div></div>`;
+   const ui=$('#ui',body);
+   function draw(){ui.innerHTML=scratchUI({scale:SC,stageSprites:[['bot',-40,-30,100],['ball',80,-60,70],['star',100,80,60]]})+Object.keys(SLOTS).map(k=>{const r=AREAS[AR[k]];return `<div style="position:absolute;left:${(r[0]-2)*SC}px;top:${(r[1]-2)*SC}px;width:${(r[2]+4)*SC}px;height:${(r[3]+4)*SC}px;border:3px dashed #ff4fa0;border-radius:8px;pointer-events:none;opacity:.85"></div>`}).join('')+
+     Object.entries(SLOTS).map(([k,[x,y,arr,w]])=>`<div class="slot ${board.placed[k]?'filled':'empty'}" data-slot="${k}" data-ph="?" style="position:absolute;left:${x*SC}px;top:${y*SC}px;width:${w}px;height:46px;padding:2px;box-shadow:0 4px 12px rgba(0,0,0,.25)">${slotFill(board,k)}</div>${arr?`<div style="position:absolute;left:${(x+(arr==='➜'?w+2:20))*SC}px;top:${(y+(arr==='➜'?6:-30))*SC}px;font-size:28px;color:#ff4fa0;font-weight:900;pointer-events:none;text-shadow:0 0 4px #fff">${arr}</div>`:''}`).join('');
+    $('#pool',body).innerHTML=`<div class="ttl">Подписи:</div>`+poolHTML(board);$$('.slot .itm.txt',ui).forEach(e=>{e.style.fontSize='15px';e.style.padding='6px 8px';e.style.whiteSpace='nowrap'})}
+   draw();DnD(body,{board,html:id=>`<div class="itm txt">${board.items[id].html}</div>`,changed:draw,say:T.say});
+   return{check(){if(Object.keys(SLOTS).some(k=>!board.placed[k]))return{ok:false,incomplete:true,hint:'Заполни все четыре рамки подписями.'};
+     const res={};Object.keys(SLOTS).forEach(k=>res[k]=board.placed[k]===k);markSlots(body,res);const bad=Object.keys(res).filter(k=>!res[k]);
+     if(!bad.length)return{ok:true};const H={stage:'Сцена — большое окно справа сверху, где выполняется программа.',sprites:'Список спрайтов находится под сценой: там видны все герои и предметы.',add:'Кнопка «Выбрать спрайт» — синий круглый значок в правом нижнем углу списка спрайтов.',cost:'Вкладка «Костюмы» — вторая вкладка сверху слева, рядом с вкладкой «Код».'};
+     return{ok:false,hint:H[bad[0]]}},
+    retry(){Object.keys(SLOTS).forEach(k=>{if(board.placed[k]&&board.placed[k]!==k)board.unplace(k)});draw()}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 3. МАСТЕРСКАЯ АНИМАЦИИ
+   ========================================================= */
+STATIONS.push({name:'Мастерская анимации',color:'linear-gradient(135deg,#ff7ab8,#c2185b)',glow:'#ff8ccf',icon:ICO.anim,bg:'linear-gradient(135deg,#ec407a,#f8bbd0)',
+ ill:()=>`<div style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%">${[0,1,0,1].map((c,i)=>`<div style="background:#fff;border-radius:8px;padding:2px;box-shadow:0 4px 8px rgba(0,0,0,.25);transform:rotate(${[-6,3,-3,6][i]}deg)">${artIcon('butterfly',50,c)}</div>`).join('')}</div>`,
+ theory:[
+ {title:'Костюм спрайта',say:'Спрайт один, а костюмов у него может быть много!',
+  text:`<div class="def"><b>Костюм</b> — это один из вариантов внешнего вида спрайта.</div>
+  <p><b>Чем костюм отличается от спрайта?</b> Спрайт — это сам персонаж со своими программами. Костюмы — его разные картинки: поднятые руки, шаг, улыбка.</p>
+  <p>Спрайт похож на актёра, а костюмы — на его наряды и позы. Актёр один, а нарядов много!</p>
+  <div class="note">Программы спрайта работают одинаково, какой бы костюм ни был надет.</div>`,
+  vis:`<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="card" style="display:flex;flex-direction:column;align-items:center;padding:10px 40px"><div class="floaty">${artIcon('bot',150)}</div><b style="font-size:20px;color:#2a3290">Спрайт «Бит»</b></div>
+   <div style="font-size:30px;color:#9966ff">⬇ ⬇ ⬇</div><div style="display:flex;gap:18px">${ART.bot.map((c,i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;animation:cardIn .5s ${i*.15}s backwards"><span style="align-self:flex-start;font-weight:900;color:#9966ff">${i+1}</span>${artIcon('bot',110,i)}<b style="color:#575e75">${c.name}</b></div>`).join('')}</div><div class="cap">Три костюма одного спрайта</div></div>`},
+ {title:'Добавляем и меняем костюмы',say:'Дублировать костюм удобно: потом нужно изменить совсем немного.',
+  text:`<p>Костюмы находятся на вкладке <b>«Костюмы»</b>. Слева — список костюмов с номерами, справа — графический редактор.</p>
+  <ul><li><b>Добавить костюм</b> — кнопка <b>«Выбрать костюм»</b> внизу слева: библиотека, «Нарисовать», «Сюрприз» или «Загрузить».</li>
+  <li><b>Дублировать</b> — правая кнопка мыши по костюму → «дублировать». Появится точная копия.</li>
+  <li><b>Редактировать</b> — выбери костюм и измени его в редакторе: подними руку, поменяй цвет.</li></ul>
+  <div class="note">Для анимации дублируют костюм и меняют в копии лишь одну деталь.</div>`,
+  vis:`${scratchUI({scale:1.03,tab:'costumes',hl:['costumesTab'],marks:[['costumesTab','Вкладка «Костюмы»',96,-2]]})}<div class="cap">Вкладка «Костюмы»: список костюмов и редактор</div>`},
+ {title:'Как рождается анимация',wide:true,say:'Сравни две программы. Нажми на флажок у каждой сцены!',
+  text:`<div class="def"><b>Анимация</b> — это быстрая смена картинок, которая создаёт впечатление движения.</div>
+  <p>Так устроены мультфильмы: много кадров сменяют друг друга. В Scratch кадры — это <b>костюмы</b>.</p>
+  <p>Блоки: <b>переключить костюм на [ ]</b>, <b>следующий костюм</b>, <b>ждать ( ) секунд</b> и <b>повторять всегда</b>.</p>
+  <div class="note">⏱ <b>Зачем задержка?</b> Без блока «ждать» костюмы меняются слишком быстро — глаз не успевает их увидеть. С задержкой 0.2 секунды получается плавный шаг.</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:22px"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><b style="color:#c2185b;font-size:18px">❌ Без задержки</b><div id="s1"></div>${codeBox([B.flag(),B.forever([B.nextCostume()])],.66)}</div>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><b style="color:#13802f;font-size:18px">✔ С задержкой</b><div id="s2"></div>${codeBox([B.flag(),B.forever([B.nextCostume(),B.wait(0.2)])],.66)}</div></div>`;
+   const sp=sc=>[{name:'Бит',art:'bot',size:150,scripts:[sc]}];
+   mountStage($('#s1',el),{w:300,backdrops:['поле'],sprites:sp([B.flag(),B.forever([B.nextCostume()])])});
+   mountStage($('#s2',el),{w:300,backdrops:['поле'],sprites:sp([B.flag(),B.forever([B.nextCostume(),B.wait(0.2)])])})}},
+ {title:'Нужный костюм в нужный момент',say:'Щёлкни по Биту на сцене!',
+  text:`<p>Блок <b>следующий костюм</b> выбирает костюмы по очереди. После последнего снова идёт первый.</p>
+  <p>Блок <b>переключить костюм на [ ]</b> включает <b>определённый</b> костюм. Он нужен, когда персонаж должен показать конкретную позу: обрадоваться, удивиться, прыгнуть.</p>
+  <p>В этой программе Бит поднимает руки, когда по нему щёлкают, а через секунду опускает их.</p>
+  <div class="note">Начинай программу с блока «переключить костюм на …», чтобы персонаж всегда начинал в правильном костюме.</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:24px;align-items:center">${codeBox([B.clicked(),B.costume('бит-3'),B.say('Ура!',1),B.costume('бит-1')],.8,'Спрайт «Бит»')}<div id="sh"></div></div><div class="cap">Щёлкни по персонажу на сцене</div>`;
+   mountStage($('#sh',el),{w:380,backdrops:['город'],title:'Нажми на Бита',sprites:[{name:'Бит',art:'bot',size:150,y:-40,scripts:[[B.clicked(),B.costume('бит-3'),B.say('Ура!',1),B.costume('бит-1')]]}]})}}
+ ],
+ task:{title:'Оживи персонажа',ins:'Собери программу анимации: перетащи блоки в пустые места. Подсказка: блоки соединяются только по своей <b>форме</b>. Два блока — лишние.',
+  mount(body,T){const items=[{id:'flag',block:B.flag(),kind:'hat'},{id:'key',block:B.key('space'),kind:'hat'},{id:'forever',block:B.forever(),kind:'c'},{id:'rep',block:B.repeat(10),kind:'c'},{id:'next',block:B.nextCostume(),kind:'stack'},{id:'wait',block:B.wait(0.2),kind:'stack'},{id:'nbd',block:B.nextBackdrop(),kind:'stack'}];
+   const board=new Board(shuffle(items));
+   body.innerHTML=`<div class="pool" data-pool="1" id="pool" style="width:390px;flex:none"></div><div class="code-area" style="flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:22px"><div class="lbl">Спрайт «Бит»</div><div id="sc"></div></div><div id="sh" style="display:flex;align-items:center"></div>`;
+   const model=()=>[SL('s1','hat',fillOf(board,'s1')),SL('s2','c',fillOf(board,'s2'),[SL('s3','stack',fillOf(board,'s3')),SL('s4','stack',fillOf(board,'s4'))])];
+   const draw=()=>{scriptSlots($('#sc',body),model(),board,.9);$('#pool',body).innerHTML=`<div class="ttl">Блоки:</div>`+poolHTML(board)};
+   draw();const kinds={s1:'hat',s2:'c',s3:'stack',s4:'stack'};
+   DnD(body,{board,html:id=>blk(board.items[id].block,.72),changed:draw,say:T.say,canPlace:(id,s)=>board.items[id].kind===kinds[s]?true:'Этот блок другой формы — сюда он не встанет. Посмотри на выступы и вырезы!'});
+   const stg=mountStage($('#sh',body),{w:330,backdrops:['поле'],title:'Сцена',sprites:[{name:'Бит',art:'bot',size:150,scripts:[]}]});
+   return{check(){if(['s1','s2','s3','s4'].some(k=>!board.placed[k]))return{ok:false,incomplete:true,hint:'Заполни все пустые места в программе.'};
+     const p=board.placed,res={s1:p.s1==='flag',s2:p.s2==='forever'};const inner=[p.s3,p.s4].sort().join();const innerOk=inner==='next,wait';res.s3=['next','wait'].includes(p.s3)&&innerOk;res.s4=['next','wait'].includes(p.s4)&&innerOk;markSlots(body,res);
+     if(!res.s1)return{ok:false,hint:'Программа должна запускаться зелёным флажком. Найди блок события «когда щёлкнут по флагу».'};
+     if(!res.s2)return{ok:false,hint:'Анимация должна идти всё время. Какой цикл повторяет команды бесконечно?'};
+     if(!innerOk)return{ok:false,hint:'Внутри цикла нужны два блока: смена костюма и короткая задержка.'};return{ok:true}},
+    retry(){const p=board.placed;if(p.s1!=='flag')board.unplace('s1');if(p.s2!=='forever')board.unplace('s2');['s3','s4'].forEach(k=>{if(!['next','wait'].includes(p[k]))board.unplace(k)});draw()},
+    onSuccess(){const prog=[B.flag(),B.forever([B.nextCostume(),B.wait(0.2)])];stg.sprites[0].scripts=[prog];stg.flag()}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 4. ЛАБОРАТОРИЯ АЛГОРИТМОВ
+   ========================================================= */
+/* блок-схема циклического алгоритма: n — число повторений, a1/a2 — действия */
+function flowHTML(o){const W=340,H=520,sc=o.scale||1;const nd=(id,y,txt)=>o.slots&&o.slots[id]?'':`<text x="170" y="${y}" dy=".36em" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2148">${esc(txt)}</text>`;
+ const sh=`fill="#fff" stroke="#4c5bd4" stroke-width="3"`;const ar=`stroke="#4c5bd4" stroke-width="3" fill="none" marker-end="url(#ah${o.uid})"`;
+ let s=`<svg width="${W*sc}" height="${H*sc}" viewBox="0 0 ${W} ${H}"><defs><marker id="ah${o.uid}" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4c5bd4"/></marker></defs>
+ <g data-n="start"><ellipse cx="170" cy="34" rx="78" ry="24" ${sh} style="fill:#e8fff0;stroke:#22b14c"/>${nd('start',34,'Начало')}</g>
+ <path d="M170 58 V104" ${ar}/>
+ <g data-n="cond"><path d="M170 108 L290 158 L170 208 L50 158Z" ${sh} style="fill:#fff6dc;stroke:#e0a400"/>${nd('cond',158,o.cond)}</g>
+ <text x="182" y="230" font-size="16" font-weight="800" fill="#c2185b">нет</text><path d="M170 208 V248" ${ar}/>
+ <g data-n="a1"><rect x="60" y="252" width="220" height="56" rx="6" ${sh}/>${nd('a1',280,o.a1)}</g>
+ <path d="M170 308 V336" ${ar}/>
+ <g data-n="a2"><rect x="60" y="340" width="220" height="56" rx="6" ${sh}/>${nd('a2',368,o.a2)}</g>
+ <path d="M170 396 V420 H22 V82 H162" ${ar}/>
+ <text x="296" y="148" font-size="16" font-weight="800" fill="#13802f">да</text><path d="M290 158 H322 V470 H250" ${ar}/>
+ <g data-n="end"><ellipse cx="170" cy="470" rx="78" ry="24" ${sh} style="fill:#ffeef0;stroke:#e5484d"/>${nd('end',470,'Конец')}</g></svg>`;
+ return `<div class="flow" style="position:relative;width:${W*sc}px;height:${H*sc}px">${s}${o.slotHTML||''}</div>`}
+const FLOW_SLOTS={cond:[60,128,220,60],a1:[60,252,220,56],a2:[60,340,220,56]};
+function flowRun(el,n,onStep,tm){const seq=['start'];for(let i=0;i<n;i++)seq.push('cond','a1','a2');seq.push('cond','end');let k=0;
+ const hi=id=>{$$('[data-n]',el).forEach(g=>{g.style.filter=g.dataset.n===id?'drop-shadow(0 0 8px #ffbf00) drop-shadow(0 0 4px #ff8a1f)':'';g.style.transition='filter .2s'})};
+ const stepf=()=>{if(k>=seq.length){hi(null);return}const id=seq[k];hi(id);if(onStep)onStep(id,k,seq);k++;tm(stepf,id==='a1'||id==='a2'?650:520)};stepf()}
+STATIONS.push({name:'Лаборатория алгоритмов',color:'linear-gradient(135deg,#43e97b,#1e9e5a)',glow:'#6dffa8',icon:ICO.algo,bg:'linear-gradient(135deg,#2e7d32,#81c784)',
+ ill:()=>`<svg viewBox="0 0 200 150" style="width:100%;height:100%"><ellipse cx="100" cy="18" rx="34" ry="12" fill="#e8fff0" stroke="#fff" stroke-width="3"/><path d="M100 30 V42" stroke="#fff" stroke-width="3"/><path d="M100 44 L140 64 L100 84 L60 64Z" fill="#fff6dc" stroke="#fff" stroke-width="3"/><path d="M100 84 V96" stroke="#fff" stroke-width="3"/><rect x="66" y="98" width="68" height="24" rx="4" fill="#fff"/><path d="M66 110 H40 V36 H90" stroke="#fff" stroke-width="3" fill="none"/><path d="M140 64 H168 V140 H128" stroke="#fff" stroke-width="3" fill="none"/><ellipse cx="100" cy="140" rx="30" ry="9" fill="#ffeef0" stroke="#fff" stroke-width="3"/></svg>`,
+ theory:[
+ {title:'Алгоритм и команда',say:'Нажми «Выполнить алгоритм» и смотри, как робот выполняет команды по порядку.',
+  text:`<div class="def"><b>Алгоритм</b> — это точный и понятный порядок действий, который приводит к нужному результату.</div>
+  <div class="def"><b>Команда</b> — это указание выполнить одно действие. Тот, кто выполняет команды, — <b>исполнитель</b>: робот, спрайт, компьютер.</div>
+  <p><b>Последовательность действий</b> — команды выполняются по порядку, одна за другой.</p>
+  <div class="note">Если поменять команды местами, результат изменится: робот может прийти совсем в другое место!</div>`,
+  vis:el=>{const cmds=['Пройти 3 клетки вправо','Повернуть налево','Пройти 2 клетки вверх'];
+   el.innerHTML=`<div style="display:flex;gap:26px;align-items:center"><div id="grid" style="position:relative;width:420px;height:280px;border-radius:14px;background:#fff;box-shadow:0 6px 16px rgba(40,50,120,.18);background-image:linear-gradient(#e3e7ff 2px,transparent 2px),linear-gradient(90deg,#e3e7ff 2px,transparent 2px);background-size:70px 70px">
+   <div style="position:absolute;left:${3*70}px;top:${0}px;width:70px;height:70px;display:flex;align-items:center;justify-content:center">${artIcon('flag',62)}</div>
+   <div id="rb" style="position:absolute;left:0;top:${2*70}px;width:70px;height:70px;transition:left .6s,top .6s">${artIcon('bot',66)}</div></div>
+   <div class="card" style="width:330px"><h4>📋 Алгоритм «К флажку»</h4><div class="steps-mini" id="cl">${cmds.map((c,i)=>`<div class="s" data-i="${i}"><i>${i+1}</i>${c}</div>`).join('')}</div><button class="btn small green" id="go" style="margin-top:12px">▶ Выполнить алгоритм</button></div></div>`;
+   const tm=timers();$('#go',el).onclick=()=>{Snd.click();const rb=$('#rb',el);rb.style.left='0px';rb.style.top='140px';const pos=[[210,140],[210,140],[210,0]];
+    cmds.forEach((c,i)=>tm(()=>{$$('#cl .s',el).forEach((s,k)=>s.style.background=k===i?'#fff4cc':'#fff');rb.style.left=pos[i][0]+'px';rb.style.top=pos[i][1]+'px';if(i===1)rb.animate([{transform:'rotate(0)'},{transform:'rotate(-90deg)'},{transform:'rotate(0)'}],{duration:600});Snd.page()},400+i*900));
+    tm(()=>{$$('#cl .s',el).forEach(s=>s.style.background='#e8fff0');Snd.success();say('Робот дошёл до флажка! Алгоритм выполнен.','quiet')},3200)}}},
+ {title:'Формы записи алгоритма',say:'У каждой фигуры блок-схемы своя работа.',
+  text:`<p>Один и тот же алгоритм можно записать по-разному:</p>
+  <ul><li><b>Словесная форма</b> — обычными словами, по пунктам: 1, 2, 3…</li><li><b>Графическая форма</b> — рисунком. Самый известный рисунок алгоритма — <b>блок-схема</b>.</li><li><b>Программа</b> — на языке программирования. В Scratch программа собирается из блоков.</li></ul>
+  <div class="def"><b>Блок-схема</b> — это рисунок алгоритма из фигур, соединённых стрелками.</div>`,
+  vis:`<div class="grid2" style="max-width:640px">${[
+   ['<ellipse cx="60" cy="30" rx="54" ry="22" fill="#e8fff0" stroke="#22b14c" stroke-width="3"/>','Овал','Начало и конец алгоритма'],
+   ['<rect x="8" y="8" width="104" height="44" rx="4" fill="#fff" stroke="#4c5bd4" stroke-width="3"/>','Прямоугольник','Действие — одна команда'],
+   ['<path d="M60 4 L114 30 L60 56 L6 30Z" fill="#fff6dc" stroke="#e0a400" stroke-width="3"/>','Ромб','Проверка условия: ответ «да» или «нет»'],
+   ['<path d="M10 30 H100" stroke="#4c5bd4" stroke-width="4" marker-end="url(#am)"/>','Стрелка','Направление: какая команда следующая']].map(([s,n,d],i)=>`<div class="card" style="display:flex;gap:14px;align-items:center;animation:cardIn .5s ${i*.12}s backwards"><svg width="120" height="60" viewBox="0 0 120 60" style="flex:none"><defs><marker id="am" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4c5bd4"/></marker></defs>${s}</svg><div><h4>${n}</h4><p>${d}</p></div></div>`).join('')}</div>`},
+ {title:'Циклический алгоритм',wide:true,say:'Нажми «Показать выполнение» и следи за подсветкой!',
+  text:`<div class="def"><b>Циклический алгоритм</b> — это алгоритм, в котором одни и те же команды повторяются несколько раз.</div>
+  <p><b>Словесная форма.</b> Жук рисует квадрат:</p><div class="card" style="font-size:17px;margin-bottom:10px">Повторить <b>4 раза</b>:<br>&nbsp;&nbsp;1) пройти 50 шагов;<br>&nbsp;&nbsp;2) повернуть на 90°.</div>
+  <p><b>В блок-схеме</b> ромб проверяет: «Повторено 4 раза?». Ответ «нет» — выполняем действия и по стрелке <b>возвращаемся к проверке</b>. Ответ «да» — <b>выходим из цикла</b> к концу.</p>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:30px;align-items:center">${flowHTML({uid:'q1',cond:'Повторено 4 раза?',a1:'Пройти 50 шагов',a2:'Повернуть на 90°',scale:1.08})}<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><svg id="sq" width="230" height="230" viewBox="-20 -20 140 140"><rect x="0" y="0" width="100" height="100" fill="none" stroke="#e3e7ff" stroke-width="3" stroke-dasharray="6 5"/><g id="sql"></g><circle id="sqd" cx="0" cy="0" r="7" fill="#ff4b4b"/></svg><div id="cnt" style="font-size:18px;font-weight:800;color:#2a3290;height:26px"></div><button class="btn small green" id="go">▶ Показать выполнение</button></div></div>`;
+   const tm=timers();$('#go',el).onclick=()=>{Snd.click();$('#sql',el).innerHTML='';const P4=[[0,0],[100,0],[100,100],[0,100],[0,0]];let side=0;const d=$('#sqd',el);d.setAttribute('cx',0);d.setAttribute('cy',0);
+    flowRun(el,4,(id)=>{Snd.page();if(id==='a1'){const [x1,y1]=P4[side],[x2,y2]=P4[side+1];$('#sql',el).insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4c97ff" stroke-width="6" stroke-linecap="round"/>`);d.setAttribute('cx',x2);d.setAttribute('cy',y2);side++;$('#cnt',el).textContent='Сторона '+side}
+     if(id==='end'){$('#cnt',el).textContent='Квадрат готов!';Snd.success()}},tm)}}},
+ {title:'Тот же алгоритм в Scratch',wide:true,say:'Нажми на зелёный флажок — жук нарисует квадрат!',
+  text:`<p>В Scratch циклический алгоритм записывают с помощью блока <span class="chip c-control">повторить ( ) раз</span>. Команды внутри него — <b>тело цикла</b>.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:16px;margin-bottom:10px"><tr style="background:#e3e7ff"><th style="padding:5px">Словами</th><th>Блок-схема</th><th>Scratch</th></tr>
+  <tr><td style="padding:5px;border-bottom:1px solid #dde">Повторить 4 раза</td><td style="border-bottom:1px solid #dde">ромб + стрелка назад</td><td style="border-bottom:1px solid #dde">повторить (4) раз</td></tr>
+  <tr><td style="padding:5px">пройти 50 шагов</td><td>прямоугольник</td><td>идти (50) шагов</td></tr></table>
+  <div class="note">Блок «ждать 0.5 секунд» добавлен, чтобы мы успели увидеть движение. Без него компьютер выполнит всё мгновенно. Пунктир показывает путь жука.</div>`,
+  vis:el=>{const prog=[B.flag(),B.goto(-50,50),B.dir(90),B.repeat(4,[B.move(50),B.turnR(90),B.wait(0.5)])];
+   el.innerHTML=`<div style="display:flex;gap:24px;align-items:center">${codeBox(prog,.8,'Спрайт «Жук»')}<div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:400,backdrops:['белый'],sprites:[{name:'Жук',art:'bug',x:-50,y:50,size:70,trail:'#4c97ff',scripts:[prog]}]})}}
+ ],
+ task:{title:'Восстанови алгоритм',ins:'Жук рисует <b>треугольник</b>: <b>3 раза</b> повторяет — <b>пройти 100 шагов</b>, затем <b>повернуть на 120°</b>. Перетащи пропущенные карточки в блок-схему.',
+  mount(body,T){const items=[{id:'cond',html:'Повторено 3 раза?'},{id:'a1',html:'Пройти 100 шагов'},{id:'a2',html:'Повернуть на 120°'},{id:'x1',html:'Повернуть на 90°'},{id:'x2',html:'Повторено 4 раза?'}];
+   const board=new Board(shuffle(items));const SC=.98;
+   body.innerHTML=`<div class="pool" data-pool="1" id="pool" style="width:330px;flex:none"></div><div id="fc" style="flex:1;display:flex;justify-content:center"></div><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><svg id="tri" width="300" height="270" viewBox="-30 -30 180 165"><g id="trl"></g><circle id="trd" cx="0" cy="104" r="7" fill="#ff4b4b"/></svg><div id="cnt" style="font-size:17px;font-weight:800;color:#6870aa;height:26px;text-align:center">Здесь жук нарисует треугольник</div></div>`;
+   const draw=()=>{$('#fc',body).innerHTML=flowHTML({uid:'t4',scale:SC,cond:'',a1:'',a2:'',slots:{cond:1,a1:1,a2:1},slotHTML:Object.entries(FLOW_SLOTS).map(([k,[x,y,w,hh]])=>`<div class="slot ${board.placed[k]?'filled':'empty'}" data-slot="${k}" data-ph="перетащи сюда" style="position:absolute;left:${(x+(k==='cond'?30:4))*SC}px;top:${(y+(k==='cond'?6:4))*SC}px;width:${(w-(k==='cond'?60:8))*SC}px;height:${(hh-(k==='cond'?12:8))*SC}px;background:${k==='cond'?'rgba(255,246,220,.9)':'rgba(255,255,255,.9)'}">${slotFill(board,k)}</div>`).join('')});
+    $('#pool',body).innerHTML=`<div class="ttl">Карточки (две лишние):</div>`+poolHTML(board)};
+   draw();DnD(body,{board,html:id=>`<div class="itm txt">${board.items[id].html}</div>`,changed:draw,say:T.say});const tm=timers();
+   return{check(){if(['cond','a1','a2'].some(k=>!board.placed[k]))return{ok:false,incomplete:true,hint:'Заполни все три пустые фигуры блок-схемы.'};
+     const res={};['cond','a1','a2'].forEach(k=>res[k]=board.placed[k]===k);markSlots(body,res);
+     if(!res.cond)return{ok:false,hint:'В ромбе проверяют, сколько раз уже повторили действия. У треугольника 3 стороны.'};
+     if(!res.a1||!res.a2)return{ok:false,hint:'Сначала жук проходит 100 шагов, а потом поворачивает. У треугольника угол поворота — 120°.'};return{ok:true}},
+    retry(){['cond','a1','a2'].forEach(k=>{if(board.placed[k]&&board.placed[k]!==k)board.unplace(k)});draw()},
+    onSuccess(){const P3=[[0,104],[120,104],[60,0],[0,104]];let side=0;$('#trl',body).innerHTML='';
+     flowRun($('#fc',body),3,id=>{if(id==='a1'){const [x1,y1]=P3[side],[x2,y2]=P3[side+1];$('#trl',body).insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4cd964" stroke-width="7" stroke-linecap="round"/>`);$('#trd',body).setAttribute('cx',x2);$('#trd',body).setAttribute('cy',y2);side++;$('#cnt',body).textContent='Сторона '+side;Snd.page()}if(id==='end')$('#cnt',body).textContent='Треугольник готов! 🎉'},tm)}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 5. ПЛАНЕТА ЦИКЛОВ
+   ========================================================= */
+STATIONS.push({name:'Планета циклов',color:'linear-gradient(135deg,#ffb547,#ff6a00)',glow:'#ffc15e',icon:ICO.loop,bg:'linear-gradient(135deg,#ef6c00,#ffcc80)',
+ ill:()=>`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%">${blk([B.repeat(4,[B.turnR(90)])],.62)}</div>`,
+ theory:[
+ {title:'Что такое цикл',wide:true,say:'Сравни: с циклом программа намного короче!',
+  text:`<div class="def"><b>Цикл</b> — это повторение одних и тех же команд.</div>
+  <p><b>Зачем нужны циклы?</b></p><ul><li>программа становится <b>короче</b>;</li><li>её легче читать и исправлять;</li><li>меньше ошибок при сборке.</li></ul>
+  <p>Циклы находятся в категории <span class="chip c-control">Управление</span>. У блоков циклов <b>C-образная форма</b>: команды, которые нужно повторять, кладут внутрь, как в «рот» блока.</p>`,
+  vis:`<div style="display:flex;gap:30px;align-items:flex-start"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#c2185b;font-size:18px">Без цикла: 9 блоков</b>${codeBox([B.flag(),B.turnR(90),B.wait(0.5),B.turnR(90),B.wait(0.5),B.turnR(90),B.wait(0.5),B.turnR(90),B.wait(0.5)],.62)}</div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#13802f;font-size:18px">С циклом: 4 блока</b>${codeBox([B.flag(),B.repeat(4,[B.turnR(90),B.wait(0.5)])],.7)}<div class="card" style="max-width:300px;margin-top:10px"><p>Обе программы делают <b>одно и то же</b>: персонаж 4 раза поворачивается.</p></div></div></div>`},
+ {title:'Цикл «повторить ( ) раз»',wide:true,say:'Нажми на флажок: Бит сделает ровно четыре поворота.',
+  text:`<div class="def"><b>повторить (10) раз</b> — цикл с заданным количеством повторений.</div>
+  <p><b>Как работает:</b> выполняет команды внутри столько раз, сколько написано в окошке. Потом программа идёт дальше, к блоку под циклом.</p>
+  <p><b>Пример:</b> персонаж делает четыре поворота на 90° и говорит «Готово!».</p>
+  <div class="note">👍 <b>Когда удобно:</b> когда <b>точно знаешь</b>, сколько раз повторить: 4 поворота, 3 прыжка, 10 шагов.</div>`,
+  vis:el=>{const prog=[B.flag(),B.dir(90),B.repeat(4,[B.turnR(90),B.wait(0.5)]),B.say('Готово!',2)];el.innerHTML=`<div style="display:flex;gap:24px;align-items:center">${codeBox(prog,.8)}<div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:400,backdrops:['поле'],sprites:[{name:'Бит',art:'bot',size:140,scripts:[prog]}]})}},
+ {title:'Цикл «повторять всегда»',wide:true,say:'Бабочка будет махать крыльями, пока не нажмёшь «Стоп».',
+  text:`<div class="def"><b>повторять всегда</b> — бесконечный цикл.</div>
+  <p><b>Как работает:</b> выполняет команды внутри снова и снова — до нажатия красной кнопки «Стоп».</p>
+  <p>Внизу у этого блока <b>нет выступа</b>: после него нельзя поставить другой блок, ведь цикл никогда не закончится.</p>
+  <p><b>Пример:</b> бабочка непрерывно машет крыльями.</p>
+  <div class="note">👍 <b>Когда удобно:</b> для действий, которые идут всю игру: полёт, мерцание звёзд, музыка, проверка касаний.</div>`,
+  vis:el=>{const prog=[B.flag(),B.forever([B.nextCostume(),B.wait(0.2)])];el.innerHTML=`<div style="display:flex;gap:24px;align-items:center">${codeBox(prog,.8,'Спрайт «Бабочка»')}<div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:400,backdrops:['лес'],sprites:[{name:'Бабочка',art:'butterfly',size:160,y:20,scripts:[prog]}]})}},
+ {title:'Цикл «повторять пока не»',wide:true,say:'Жми флажок: Бит пойдёт и остановится у края сцены.',
+  text:`<div class="def"><b>повторять пока не &lt; &gt;</b> — цикл с условием завершения.</div>
+  <p><b>Как работает:</b> повторяет команды, <b>пока условие не станет верным</b>. Условие — шестиугольный блок, например из категории <span class="chip c-sensing">Сенсоры</span>.</p>
+  <p><b>Пример:</b> персонаж идёт вправо, пока не коснётся края сцены.</p>
+  <div class="note">👍 <b>Когда удобно:</b> когда заранее <b>неизвестно</b>, сколько раз повторять, но известно, <b>когда остановиться</b>.</div>`,
+  vis:el=>{const prog=[B.flag(),B.goto(-170,-40),B.dir(90),B.until(B.touching('край'),[B.move(4)]),B.say('Я дошёл до края!',2)];el.innerHTML=`<div style="display:flex;gap:24px;align-items:center">${codeBox(prog,.78)}<div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:400,backdrops:['город'],sprites:[{name:'Бит',art:'bot',x:-170,y:-40,size:100,scripts:[prog]}]})}},
+ {title:'Сравним три цикла',full:el=>{el.style.flexDirection='column';el.innerHTML=`<h2 class="h-font" style="font-size:30px;color:#2a3290">Сравним три цикла</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1;margin-top:8px">${[
+   [B.repeat(10),'повторить ( ) раз','Заданное число раз','Когда выполнено нужное число повторений','Персонаж делает 4 поворота','ball'],
+   [B.forever(),'повторять всегда','Бесконечно','Только кнопкой «Стоп»','Бабочка всё время машет крыльями','butterfly'],
+   [B.until(B.touching('край')),'повторять пока не','Пока условие не станет верным','Когда условие выполнилось','Персонаж идёт до края сцены','rocket']].map(([b,n,t,s,e,a],i)=>`<div class="card" style="display:flex;flex-direction:column;gap:10px;align-items:center;animation:cardIn .5s ${i*.15}s backwards"><div style="height:110px;display:flex;align-items:center">${blk(b,.82)}</div><h4 style="font-size:21px">${n}</h4>
+   <p style="width:100%"><b>Сколько раз:</b> ${t}</p><p style="width:100%"><b>Когда закончится:</b> ${s}</p><p style="width:100%"><b>Пример:</b> ${e}</p><div class="floaty">${artIcon(a,80)}</div></div>`).join('')}</div>`},say:'Запомни три цикла — они пригодятся в задании!'}
+ ],
+ task:{title:'Выбери правильный цикл',ins:'Прочитай три игровые ситуации и перетащи к каждой подходящий блок цикла.',
+  mount(body,T){const items=[{id:'rep',block:B.repeat(3),sc:.74},{id:'fore',block:B.forever(),sc:.74},{id:'until',block:B.until(B.touching('край')),sc:.74}];
+   const board=new Board(shuffleDiff(items));
+   const sit=[['rep','ball','Мяч должен подпрыгнуть <b>ровно 3 раза</b> и остановиться.'],['fore','star','Звёзды на небе должны мерцать <b>всё время</b>, пока идёт игра.'],['until','rocket','Ракета летит вверх, <b>пока не коснётся</b> края сцены.']];
+   body.style.flexDirection='column';body.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1" id="sits"></div><div class="pool" data-pool="1" id="pool" style="justify-content:center;min-height:130px;align-items:center"></div>`;
+   const draw=()=>{$('#sits',body).innerHTML=sit.map(([k,a,t],i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px;font-weight:900;color:#ff8a1f">${i+1}</span>${artIcon(a,70)}</div><p style="font-size:18px;text-align:center;min-height:50px">${t}</p><div class="slot ${board.placed[k]?'filled':'empty'}" data-slot="${k}" data-ph="перетащи блок цикла" style="width:100%;min-height:118px;padding:6px">${slotFill(board,k)}</div></div>`).join('');
+    $('#pool',body).innerHTML=poolHTML(board)};
+   draw();DnD(body,{board,html:id=>blk(board.items[id].block,.74),changed:draw,say:T.say});
+   return{check(){if(sit.some(([k])=>!board.placed[k]))return{ok:false,incomplete:true,hint:'Положи блок цикла к каждой ситуации.'};const res={};sit.forEach(([k])=>res[k]=board.placed[k]===k);markSlots(body,res);
+     const bad=sit.find(([k])=>!res[k]);if(!bad)return{ok:true};const H={rep:'Если известно точное число повторений — нужен цикл с числом в окошке.',fore:'Что-то, что происходит всю игру без остановки, делает бесконечный цикл.',until:'Если нужно остановиться, когда что-то случится, — нужен цикл с условием.'};return{ok:false,hint:H[bad[0]]}},
+    retry(){sit.forEach(([k])=>{if(board.placed[k]&&board.placed[k]!==k)board.unplace(k)});draw()}}}}
+});
+function arrowPad(stg){const p=h(`<div class="arrowpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>`);let iv=null,k=null;
+ const stop=()=>{if(iv)clearInterval(iv);iv=null;if(k)KEYS.delete(k);k=null};
+ p.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();stop();k=b.dataset.k;FOCUS=stg;KEYS.add(k);stg.keyHat(k);iv=setInterval(()=>{stg.keyHat(k)},110)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>p.addEventListener(t,stop));CLEANUPS.push(stop);return p}
+function clickBlocks(host,stg,spName,list,sc){host.innerHTML=list.map((b,i)=>`<div class="cb" data-i="${i}" style="cursor:pointer;margin-bottom:8px;transition:transform .15s" title="Нажми, чтобы выполнить">${blk(b,sc||.72)}</div>`).join('');
+ host.onclick=e=>{const c=e.target.closest('.cb');if(!c)return;Snd.click();c.animate([{transform:'scale(1)',filter:'drop-shadow(0 0 0 #ffbf00)'},{transform:'scale(1.05)',filter:'drop-shadow(0 0 8px #ffbf00)'},{transform:'scale(1)'}],{duration:350});stg.run(spName,[list[+c.dataset.i]])}}
+function xyReadout(stg,el){const sp=stg.sprites[0];const f=()=>{el.innerHTML=`x: <b>${Math.round(sp.x)}</b> &nbsp; y: <b>${Math.round(sp.y)}</b> &nbsp; направление: <b>${Math.round(sp.dir)}</b>`};const r=stg.render.bind(stg);stg.render=function(){r();f()};f()}
+
+/* =========================================================
+   СТАНЦИЯ 6. ЦЕНТР УПРАВЛЕНИЯ
+   ========================================================= */
+STATIONS.push({name:'Центр управления',color:'linear-gradient(135deg,#4facfe,#2f6fd6)',glow:'#69b4ff',icon:ICO.ctrl,bg:'linear-gradient(135deg,#1565c0,#90caf9)',
+ ill:()=>`<div style="position:relative;width:100%;height:100%">${bdSVG('сетка')}<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${artIcon('bot',70)}</div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:28px;color:#2f6fd6;font-weight:900">◀<span>▶</span></div></div>`,
+ theory:[
+ {title:'Как перемещаются персонажи',wide:true,say:'Нажимай на блоки — Бит выполнит каждую команду!',
+  text:`<p>Блоки движения — в категории <span class="chip c-motion">Движение</span>.</p>
+  <ul><li><b>идти (10) шагов</b> — персонаж идёт туда, куда смотрит. <b>Шаг</b> — это одна маленькая точка сцены.</li>
+  <li><b>повернуть ↻ на ( ) градусов</b> и <b>повернуть ↺</b> — поворот по часовой и против часовой стрелки.</li>
+  <li><b>повернуть в направлении ( )</b>: 90 — вправо, −90 — влево, 0 — вверх, 180 — вниз.</li></ul>
+  <div class="note">Нажми на блок в Scratch — и спрайт сразу выполнит команду. Попробуй здесь!</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:20px;align-items:center"><div class="code-area" style="width:300px" id="cb"><div class="lbl">Нажимай!</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div id="sh"></div><div id="xy" style="font-size:16px;color:#2a3290"></div></div>
+   <svg width="170" height="170" viewBox="-85 -85 170 170"><circle r="62" fill="#fff" stroke="#4c97ff" stroke-width="3"/>${[[0,'0','вверх'],[90,'90','вправо'],[180,'180','вниз'],[-90,'−90','влево']].map(([a,n,t])=>{const r=a*Math.PI/180,x=Math.sin(r),y=-Math.cos(r);return `<line x1="0" y1="0" x2="${x*48}" y2="${y*48}" stroke="#4c97ff" stroke-width="4" marker-end="url(#da)"/><text x="${x*72}" y="${y*72+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#2a3290">${n}</text>`}).join('')}<defs><marker id="da" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#4c97ff"/></marker></defs><circle r="6" fill="#2a3290"/></svg></div>`;
+   const stg=mountStage($('#sh',el),{w:360,hideBar:true,backdrops:['поле'],sprites:[{name:'Жук',art:'bug',size:80}]});
+   const c=$('#cb',el);const d=h('<div></div>');c.appendChild(d);clickBlocks(d,stg,'Жук',[B.move(50),B.turnR(15),B.turnL(15),B.dir(90),B.dir(-90),B.dir(0),B.dir(180),B.goto(0,0)],.66);xyReadout(stg,$('#xy',el))}},
+ {title:'Координаты x и y',wide:true,say:'Наведи мышку на сцену — увидишь координаты точки.',
+  text:`<div class="def"><b>Координаты</b> — это два числа, которые показывают, где находится спрайт на сцене.</div>
+  <ul><li><b>x</b> — положение по горизонтали: от −240 (левый край) до 240 (правый край);</li><li><b>y</b> — положение по вертикали: от −180 (низ) до 180 (верх).</li></ul>
+  <p>В центре сцены <b>x = 0, y = 0</b>.</p>
+  <div class="note">➡ вправо — <b>x увеличивается</b><br>⬅ влево — <b>x уменьшается</b><br>⬆ вверх — <b>y увеличивается</b><br>⬇ вниз — <b>y уменьшается</b></div>`,
+  vis:el=>{el.innerHTML=`<div style="position:relative" id="wrap"><div id="sh"></div><svg id="ov" style="position:absolute;left:2px;top:2px;pointer-events:none" width="560" height="420" viewBox="0 0 480 360"><defs><marker id="ca" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="context-stroke"/></marker></defs>
+   <g stroke-width="6" fill="none" stroke-linecap="round"><path d="M262 180 H380" stroke="#22b14c" marker-end="url(#ca)"/><path d="M218 180 H100" stroke="#e5484d" marker-end="url(#ca)"/><path d="M240 158 V60" stroke="#4c97ff" marker-end="url(#ca)"/><path d="M240 202 V300" stroke="#ff8a1f" marker-end="url(#ca)"/></g>
+   <g font-size="14" font-weight="800"><text x="300" y="168" fill="#13802f">x увеличивается</text><text x="70" y="168" fill="#c23b3b">x уменьшается</text><text x="250" y="80" fill="#2f6fd6">y увеличивается</text><text x="250" y="290" fill="#c25f00">y уменьшается</text></g>
+   <circle cx="240" cy="180" r="7" fill="#2a3290"/><text x="246" y="198" font-size="13" font-weight="800" fill="#2a3290">(0; 0)</text>
+   <text x="6" y="176" font-size="12" font-weight="700" fill="#5a6090">−240</text><text x="440" y="176" font-size="12" font-weight="700" fill="#5a6090">240</text><text x="246" y="14" font-size="12" font-weight="700" fill="#5a6090">180</text><text x="246" y="354" font-size="12" font-weight="700" fill="#5a6090">−180</text></svg></div><div id="mxy" style="font-size:17px;font-weight:700;color:#2a3290;height:24px">Наведи мышку на сцену</div>`;
+   const stg=mountStage($('#sh',el),{w:560,hideBar:true,backdrops:['сетка'],sprites:[]});const st=$('.stage',el);
+   st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*480-240),y=Math.round(180-(e.clientY-r.top)/r.height*360);$('#mxy',el).innerHTML=`Указатель мыши: x = <b>${x}</b>, y = <b>${y}</b>`})}},
+ {title:'Блоки координат',wide:true,say:'Нажимай блоки и следи, как меняются x и y.',
+  text:`<ul><li><b>изменить x на (10)</b> — сдвинуться <b>вправо</b> на 10 шагов. С числом −10 — <b>влево</b>.</li>
+  <li><b>изменить y на (10)</b> — сдвинуться <b>вверх</b>. С числом −10 — <b>вниз</b>.</li>
+  <li><b>установить x в ( )</b>, <b>установить y в ( )</b> — поставить в точное место по одной оси.</li>
+  <li><b>перейти на x: ( ) y: ( )</b> — сразу в нужную точку сцены.</li></ul>
+  <div class="note">Знак «минус» перед числом меняет направление на противоположное.</div>`,
+  vis:el=>{el.innerHTML=`<div style="display:flex;gap:20px;align-items:center"><div class="code-area" style="width:300px" id="cb"><div class="lbl">Нажимай!</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div id="sh"></div><div id="xy" style="font-size:17px;color:#2a3290"></div></div></div>`;
+   const stg=mountStage($('#sh',el),{w:480,hideBar:true,backdrops:['сетка'],sprites:[{name:'Бит',art:'bot',size:70,rot:false}]});
+   const d=h('<div></div>');$('#cb',el).appendChild(d);clickBlocks(d,stg,'Бит',[B.chx(40),B.chx(-40),B.chy(40),B.chy(-40),B.setx(0),B.sety(0),B.goto(120,80)],.72);xyReadout(stg,$('#xy',el))}},
+ {title:'Управление с клавиатуры',wide:true,say:'Щёлкни по сцене и нажимай стрелки на клавиатуре или кнопки под сценой.',
+  text:`<p>Чтобы игрок управлял героем, используют блок-событие <span class="chip c-events">когда клавиша [ ] нажата</span>. Для каждой стрелки — своя маленькая программа.</p>
+  <ul><li>стрелка вправо → <b>изменить x на 10</b></li><li>стрелка влево → <b>изменить x на −10</b></li><li>стрелка вверх → <b>изменить y на 10</b></li><li>стрелка вниз → <b>изменить y на −10</b></li></ul>
+  <div class="note">Каждое нажатие клавиши — это <b>событие</b>, которое запускает свою программу.</div>`,
+  vis:el=>{const S4=[[B.key('right'),B.chx(10)],[B.key('left'),B.chx(-10)],[B.key('up'),B.chy(10)],[B.key('down'),B.chy(-10)]];
+   el.innerHTML=`<div style="display:flex;gap:20px;align-items:center"><div class="code-area fresh" style="display:grid;grid-template-columns:1fr;gap:6px"><div class="lbl">Спрайт «Бит»</div>${S4.map(s=>blk(s,.62)).join('')}</div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div id="sh"></div><div id="pad"></div></div></div>`;
+   const stg=mountStage($('#sh',el),{w:430,hideBar:true,backdrops:['поле'],sprites:[{name:'Бит',art:'bot',size:70,rot:false,scripts:S4}]});$('#pad',el).appendChild(arrowPad(stg))}},
+ {title:'События + циклы + условия',wide:true,say:'Нажми флажок, а потом держи стрелки — движение будет плавным!',
+  text:`<p>Есть второй способ управления, ещё более плавный. Здесь работают вместе:</p>
+  <ul><li><b>событие</b> «когда щёлкнут по флагу» запускает программу;</li><li><b>цикл</b> «повторять всегда» проверяет клавиши снова и снова;</li><li><b>условия</b> «если &lt;клавиша … нажата?&gt; то» решают, куда двигаться.</li></ul>
+  <div class="note">Пока клавиша нажата, условие верно — и персонаж движется без остановки.</div>`,
+  vis:el=>{const prog=[B.flag(),B.forever([B.ifThen(B.keyPressed('right'),[B.chx(4)]),B.ifThen(B.keyPressed('left'),[B.chx(-4)]),B.ifThen(B.keyPressed('up'),[B.chy(4)]),B.ifThen(B.keyPressed('down'),[B.chy(-4)])])];
+   el.innerHTML=`<div style="display:flex;gap:20px;align-items:center">${codeBox(prog,.56,'Спрайт «Ракета»')}<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div id="sh"></div><div id="pad"></div></div></div>`;
+   const stg=mountStage($('#sh',el),{w:420,backdrops:['космос'],sprites:[{name:'Ракета',art:'rocket',size:80,rot:false,scripts:[prog]}]});$('#pad',el).appendChild(arrowPad(stg))}}
+ ],
+ task:{title:'Запрограммируй движение',ins:'Соедини линией каждое направление с нужной командой: нажми на направление, а потом на команду (или протяни линию мышкой).',
+  mount(body,T){const D=[['right','➡','Вправо',B.chx(10)],['left','⬅','Влево',B.chx(-10)],['up','⬆','Вверх',B.chy(10)],['down','⬇','Вниз',B.chy(-10)]];
+   const R=shuffleDiff(D.map(d=>d[0]));let pairs={},selL=null,selR=null,drag=null;
+   body.innerHTML=`<div id="lm" style="position:relative;flex:1;display:flex;justify-content:space-around;align-items:center;touch-action:none"><svg id="ln" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible"></svg>
+    <div style="display:flex;flex-direction:column;gap:22px">${D.map(d=>`<div class="choice lm-l" data-k="${d[0]}" style="width:250px;min-height:86px;gap:12px;justify-content:flex-start;padding-left:22px"><span style="font-size:40px">${d[1]}</span><b style="font-size:24px;color:#2a3290">${d[2]}</b><span class="dot" style="position:absolute;right:-12px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#4c97ff;border:4px solid #fff;box-shadow:0 0 0 2px #4c97ff"></span></div>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:22px">${R.map(k=>`<div class="choice lm-r" data-k="${k}" style="width:330px;min-height:86px"><span class="dot" style="position:absolute;left:-12px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#4c97ff;border:4px solid #fff;box-shadow:0 0 0 2px #4c97ff"></span>${blk(D.find(d=>d[0]===k)[3],.95)}</div>`).join('')}</div></div>`;
+   const lm=$('#lm',body),ln=$('#ln',body);
+   const pt=(el,side)=>{const a=lm.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:((side==='r'?r.right:r.left)-a.left)/window.S+(side==='r'?0:0),y:(r.top+r.height/2-a.top)/window.S}};
+   const draw=(tmp)=>{let s='';Object.entries(pairs).forEach(([l,r])=>{const a=pt($(`.lm-l[data-k="${l}"]`,lm),'r'),b=pt($(`.lm-r[data-k="${r}"]`,lm),'l');const c=$(`.lm-l[data-k="${l}"]`,lm).dataset.st;s+=`<path d="M${a.x} ${a.y} C${a.x+90} ${a.y} ${b.x-90} ${b.y} ${b.x} ${b.y}" stroke="${c==='ok'?'#22b14c':c==='bad'?'#ff9f43':'#4c97ff'}" stroke-width="6" fill="none" stroke-linecap="round"/>`});
+    if(tmp)s+=`<path d="M${tmp.a.x} ${tmp.a.y} L${tmp.b.x} ${tmp.b.y}" stroke="#ffb547" stroke-width="5" stroke-dasharray="8 6" fill="none"/>`;ln.innerHTML=s;
+    $$('.lm-l,.lm-r',lm).forEach(e=>e.classList.toggle('sel',(e.classList.contains('lm-l')&&e.dataset.k===selL)||(e.classList.contains('lm-r')&&e.dataset.k===selR)))};
+   const connect=(l,r)=>{Object.keys(pairs).forEach(k=>{if(pairs[k]===r)delete pairs[k]});pairs[l]=r;selL=selR=null;Snd.drop();$$('.lm-l,.lm-r',lm).forEach(e=>{e.classList.remove('right','wrong');delete e.dataset.st});draw()};
+   lm.addEventListener('pointerdown',e=>{const L=e.target.closest('.lm-l'),Rr=e.target.closest('.lm-r');
+    if(L){e.preventDefault();drag={l:L.dataset.k,sx:e.clientX,sy:e.clientY,moved:false};return}
+    if(Rr){e.preventDefault();if(selL)connect(selL,Rr.dataset.k);else{selR=selR===Rr.dataset.k?null:Rr.dataset.k;Snd.pick();draw()}}});
+   const mv=e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.moved=true;if(drag.moved){const a=lm.getBoundingClientRect();draw({a:pt($(`.lm-l[data-k="${drag.l}"]`,lm),'r'),b:{x:(e.clientX-a.left)/window.S,y:(e.clientY-a.top)/window.S}})}};
+   const up=e=>{if(!drag)return;const d=drag;drag=null;if(d.moved){const t=document.elementFromPoint(e.clientX,e.clientY);const Rr=t&&t.closest('.lm-r');if(Rr&&lm.contains(Rr))connect(d.l,Rr.dataset.k);else draw();return}
+    if(selR){connect(d.l,selR);return}if(pairs[d.l]){delete pairs[d.l]}selL=selL===d.l?null:d.l;Snd.pick();draw()};
+   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);CLEANUPS.push(()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)});
+   const ro=()=>draw();window.addEventListener('resize',ro);CLEANUPS.push(()=>window.removeEventListener('resize',ro));setTimeout(draw,50);
+   return{check(){if(Object.keys(pairs).length<4)return{ok:false,incomplete:true,hint:'Соедини все четыре направления с командами.'};let bad=null;
+     D.forEach(d=>{const ok=pairs[d[0]]===d[0];const L=$(`.lm-l[data-k="${d[0]}"]`,lm);L.dataset.st=ok?'ok':'bad';L.classList.toggle('right',ok);L.classList.toggle('wrong',!ok);if(!ok&&!bad)bad=d});draw();
+     if(!bad)return{ok:true};return{ok:false,hint:(bad[0]==='right'||bad[0]==='left')?'Вправо и влево меняется x. Вправо — число положительное, влево — со знаком «минус».':'Вверх и вниз меняется y. Вверх — число положительное, вниз — со знаком «минус».'}},
+    retry(){D.forEach(d=>{if(pairs[d[0]]!==d[0])delete pairs[d[0]]});$$('.lm-l',lm).forEach(e=>{e.classList.remove('right','wrong');delete e.dataset.st});draw()},
+    onSuccess(){const S4=D.map(d=>[B.key(d[0]),d[3]]);body.innerHTML=`<div style="flex:1;display:flex;gap:30px;align-items:center;justify-content:center"><div class="code-area fresh"><div class="lbl">Твоя программа</div>${S4.map(s=>`<div style="margin-bottom:6px">${blk(s,.7)}</div>`).join('')}</div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div id="sh"></div><div style="display:flex;align-items:center;gap:16px"><div id="pad"></div><b style="color:#2a3290;font-size:17px;max-width:230px">Управляй жуком стрелками на клавиатуре или кнопками!</b></div></div></div>`;
+     const stg=mountStage($('#sh',body),{w:440,hideBar:true,backdrops:['лес'],sprites:[{name:'Жук',art:'bug',size:80,rot:false,scripts:S4}]});$('#pad',body).appendChild(arrowPad(stg))}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 7. ЛАБОРАТОРИЯ ВЗАИМОДЕЙСТВИЯ
+   ========================================================= */
+STATIONS.push({name:'Лаборатория взаимодействия',color:'linear-gradient(135deg,#38c6e8,#1e7fa8)',glow:'#6fe0ff',icon:ICO.touch,bg:'linear-gradient(135deg,#0097a7,#80deea)',
+ ill:()=>`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;gap:0">${artIcon('bot',96)}<span style="font-size:34px;margin:0 -16px;z-index:1">💥</span>${artIcon('ball',70)}</div>`,
+ theory:[
+ {title:'Взаимодействие и сенсоры',say:'Сенсоры — это «органы чувств» спрайта!',
+  text:`<div class="def"><b>Взаимодействие</b> — это когда персонажи и предметы замечают друг друга и реагируют: касаются, встречаются, меняются.</div>
+  <div class="def"><b>Сенсоры</b> — голубые блоки, которые проверяют, что происходит на сцене. Они как «органы чувств» спрайта.</div>
+  <p>Блоки касания имеют форму <b>шестиугольника</b>. Они отвечают на вопрос: <b>«да»</b> (верно) или <b>«нет»</b> (неверно).</p>`,
+  vis:`<div style="display:flex;flex-direction:column;gap:14px;width:600px">${[[B.touching('Мяч'),'Касается ли спрайт другого спрайта — например, мяча?','ball'],[B.touching('край'),'Касается ли спрайт края сцены?','rocket'],[B.touchColor('#4caf50'),'Касается ли спрайт цвета — например, зелёной травы или красной лавы?','star']].map(([b,t,a],i)=>`<div class="card" style="display:flex;align-items:center;gap:16px;animation:cardIn .5s ${i*.15}s backwards"><div style="width:250px;flex:none">${blk(b,.9)}</div><p style="font-size:17px">${t}</p>${artIcon(a,56)}</div>`).join('')}</div><div class="cap">В выпадающем списке выбирают: другой спрайт, «край» или «указатель мыши»</div>`},
+ {title:'Условие «если — то»',wide:true,say:'Проверка в цикле работает всё время — как внимательный сторож.',
+  text:`<div class="def"><b>Условие</b> — это проверка: верно что-то или нет.</div>
+  <p>Блок <span class="chip c-control">если &lt; &gt; то</span> работает так: если условие <b>верно</b> — выполняются команды внутри; если <b>неверно</b> — они пропускаются.</p>
+  <p><b>Зачем проверка внутри цикла?</b> Без цикла программа проверит касание <b>один раз</b> — в момент запуска — и закончится. В цикле «повторять всегда» проверка идёт <b>постоянно</b>, и касание не пропустится.</p>`,
+  vis:`<div style="display:flex;gap:26px;align-items:flex-start"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#c2185b;font-size:18px">❌ Проверит один раз</b>${codeBox([B.flag(),B.ifThen(B.touching('Бит'),[B.say('Ой!',1)])],.7)}</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#13802f;font-size:18px">✔ Проверяет всё время</b>${codeBox([B.flag(),B.forever([B.ifThen(B.touching('Бит'),[B.say('Ой!',1)])])],.7)}</div></div>`},
+ {title:'Примеры взаимодействия',full:el=>{el.style.flexDirection='column';el.innerHTML=`<div style="display:flex;align-items:center;gap:16px"><h2 class="h-font" style="font-size:30px;color:#2a3290">Примеры взаимодействия</h2><div id="tb"></div></div><div id="ex" style="flex:1;display:flex;gap:20px;align-items:center;justify-content:center"></div>`;
+   const EX=[
+    {t:'Мяч меняет цвет',d:'Бит касается мяча — и мяч меняет цвет.',bot:[B.flag(),B.goto(-170,-60),B.forever([B.move(4),B.bounce()])],o:{name:'Мяч',art:'ball',x:30,y:-60},os:[B.flag(),B.clearfx(),B.forever([B.ifThen(B.touching('Бит'),[B.effect(25),B.wait(0.3)])])]},
+    {t:'Звучит барабан',d:'Бит касается барабана — и звучит звук.',bot:[B.flag(),B.goto(-170,-60),B.forever([B.move(4),B.bounce()])],o:{name:'Барабан',art:'drum',x:60,y:-60},os:[B.flag(),B.forever([B.ifThen(B.touching('Бит'),[B.sound('Барабан')])])]},
+    {t:'Яблоко исчезает',d:'Бит касается яблока — и яблоко исчезает.',bot:[B.flag(),B.goto(-170,-60),B.glide(3,170,-60)],o:{name:'Яблоко',art:'apple',x:60,y:-60},os:[B.flag(),B.show(),B.forever([B.ifThen(B.touching('Бит'),[B.hide()])])]}];
+   let stg=null;const tb=$('#tb',el);
+   subTabs(tb,EX.map((e,i)=>`${i+1}. ${e.t}`),i=>{if(stg){stg.destroy();}const e=EX[i];const ex=$('#ex',el);ex.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${codeBox(e.bot,.66,'Спрайт «Бит»')}${codeBox(e.os,.66,'Спрайт «'+e.o.name+'»')}</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div id="sh"></div><b style="color:#2a3290;font-size:18px">${e.d}</b></div>`;
+    stg=mountStage($('#sh',ex),{w:440,backdrops:['поле'],title:'Нажми на флажок',sprites:[{name:'Бит',art:'bot',x:-170,y:-60,size:90,rot:false,scripts:[e.bot]},Object.assign({size:110,scripts:[e.os]},e.o)]})})},say:'Переключай примеры и запускай каждый флажком!'}
+ ],
+ task:{title:'Настрой взаимодействие',ins:'Это программа спрайта <b>«Мяч»</b>. Вставь недостающее: <b>проверку касания Бита</b> и <b>команду изменения внешнего вида</b> мяча.',
+  mount(body,T){const items=[{id:'tb',block:B.touching('Бит'),kind:'bool'},{id:'te',block:B.touching('край'),kind:'bool'},{id:'kp',block:B.keyPressed('space'),kind:'bool'},{id:'fx',block:B.effect(25),kind:'stack'},{id:'mv',block:B.move(10),kind:'stack'},{id:'sn',block:B.sound('Звон'),kind:'stack'}];
+   const board=new Board(shuffle(items));
+   body.innerHTML=`<div class="pool" data-pool="1" id="pool" style="width:360px;flex:none;align-content:flex-start"></div><div class="code-area" style="flex:1;display:flex;align-items:center;justify-content:center"><div class="lbl">Спрайт «Мяч»</div><div id="sc"></div></div><div id="sh" style="display:flex;align-items:center"></div>`;
+   const model=()=>[B.flag(),B.clearfx(),B.forever([B.ifThen(SL('c','bool',fillOf(board,'c')),[SL('a','stack',fillOf(board,'a')),B.wait(0.3)])])];
+   const draw=()=>{scriptSlots($('#sc',body),model(),board,.88);$('#pool',body).innerHTML=`<div class="ttl">Блоки (некоторые лишние):</div>`+poolHTML(board)};
+   draw();const kinds={c:'bool',a:'stack'};
+   DnD(body,{board,html:id=>blk(board.items[id].block,.72),changed:draw,say:T.say,canPlace:(id,s)=>board.items[id].kind===kinds[s]?true:(kinds[s]==='bool'?'Сюда подходит только шестиугольный блок-условие.':'Сюда встаёт блок-команда с выступом и вырезом.')});
+   const stg=mountStage($('#sh',body),{w:340,backdrops:['поле'],title:'Сцена',sprites:[{name:'Бит',art:'bot',x:-130,y:-50,size:80,rot:false},{name:'Мяч',art:'ball',x:40,y:-50,size:110}]});
+   return{check(){if(!board.placed.c||!board.placed.a)return{ok:false,incomplete:true,hint:'Заполни оба пустых места в программе.'};const res={c:board.placed.c==='tb',a:board.placed.a==='fx'};markSlots(body,res);
+     if(!res.c)return{ok:false,hint:board.placed.c==='te'?'Мяч должен замечать Бита, а не край сцены. Выбери в блоке касания нужный спрайт.':'Нужен сенсор касания: «касается [Бит]?».'};
+     if(!res.a)return{ok:false,hint:'Нужна команда из категории «Внешний вид» (фиолетовая), которая меняет цвет мяча.'};return{ok:true}},
+    retry(){if(board.placed.c!=='tb')board.unplace('c');if(board.placed.a!=='fx')board.unplace('a');draw()},
+    onSuccess(){stg.sprites[0].scripts=[[B.flag(),B.goto(-130,-50),B.forever([B.move(4),B.bounce()])]];stg.sprites[1].scripts=[model()];stg.flag()}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 8. ЦЕНТР СООБЩЕНИЙ
+   ========================================================= */
+STATIONS.push({name:'Центр сообщений',color:'linear-gradient(135deg,#ffd23f,#e0a400)',glow:'#ffe27a',icon:ICO.msg,bg:'linear-gradient(135deg,#f9a825,#fff59d)',
+ ill:()=>`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%">${artIcon('bot',80)}<div style="width:50px;height:6px;background:linear-gradient(90deg,#fff,#ffbf00,#fff);border-radius:4px;box-shadow:0 0 12px #fff"></div>${artIcon('zefi',76)}</div>`,
+ theory:[
+ {title:'События запускают программы',wide:true,say:'Попробуй все три события: флажок, пробел и щелчок по Биту!',
+  text:`<div class="def"><b>Событие</b> — это то, что происходит и запускает программу.</div>
+  <ul><li><b>когда щёлкнут по флагу</b> — программа начинается после нажатия на <b>зелёный флажок</b>;</li><li><b>когда клавиша [ ] нажата</b> — запуск при нажатии клавиши;</li><li><b>когда спрайт нажат</b> — запуск при щелчке мышкой по спрайту;</li><li><b>когда я получу [ ]</b> — запуск при получении сообщения.</li></ul>
+  <p>Блоки событий похожи на <b>шапочку</b>: их ставят только <b>в начало</b> программы.</p>`,
+  vis:el=>{const S=[[B.flag(),B.say('Игра началась!',2)],[B.key('space'),B.chy(50),B.wait(0.3),B.chy(-50)],[B.clicked(),B.costume('бит-3'),B.wait(0.5),B.costume('бит-1')]];
+   el.innerHTML=`<div style="display:flex;gap:20px;align-items:center"><div class="code-area fresh"><div class="lbl">Спрайт «Бит»</div>${S.map(s=>`<div style="margin-bottom:8px">${blk(s,.66)}</div>`).join('')}</div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div id="sh"></div><button class="btn small purple" id="sp">⎵ Нажать «пробел»</button></div></div>`;
+   const stg=mountStage($('#sh',el),{w:400,backdrops:['город'],title:'Щёлкни по Биту',sprites:[{name:'Бит',art:'bot',size:120,y:-50,rot:false,scripts:S}]});$('#sp',el).onclick=()=>{Snd.click();stg.pressKey('space')}}},
+ {title:'Что такое сообщение',say:'Сообщение — как сигнал по рации: один передаёт, другие слышат.',
+  text:`<div class="def"><b>Сообщение</b> — это сигнал, который спрайт или сцена передаёт всем остальным.</div>
+  <ul><li><b>передать [ ]</b> — отправить сообщение;</li><li><b>когда я получу [ ]</b> — начать программу, когда пришло это сообщение;</li><li><b>передать [ ] и ждать</b> — отправить и подождать, пока получатели закончат.</li></ul>
+  <p><b>Как создать новое сообщение:</b> открой список в блоке и выбери <b>«Новое сообщение»</b>, затем напечатай имя, например «старт».</p>
+  <div class="note">Передать и получить нужно <b>одно и то же</b> сообщение — с одинаковым именем.</div>`,
+  vis:`<div style="display:flex;gap:28px;align-items:center"><div style="display:flex;flex-direction:column;gap:14px">${codeBox([B.bcast('старт')],.9,'отправить')}${codeBox([B.recv('старт'),B.say('Начинаем!',2)],.9,'получить')}${codeBox([B.bcastWait('старт')],.9,'отправить и ждать')}</div>
+   <div class="card" style="width:250px;padding:12px"><div style="margin-bottom:6px">${blk([B.bcast('старт')],.8)}</div><div style="border:1px solid #c9cde0;border-radius:10px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.2);font-size:17px">${['сообщение1','старт ✔','Новое сообщение'].map((t,i)=>`<div style="padding:8px 12px;${i===1?'background:#fff4cc;font-weight:800':''}${i===2?'border-top:1px solid #e3e6f0;color:#cc9900;font-weight:800':''}">${t}</div>`).join('')}</div><div class="cap" style="margin-top:8px">Выпадающий список сообщений</div></div></div>`},
+ {title:'Сообщения согласуют действия',wide:true,say:'Нажми на флажок и смотри на светящийся импульс!',
+  text:`<p>Сообщения помогают персонажам действовать <b>согласованно</b>, по очереди.</p>
+  <p>Бит говорит свою фразу и передаёт сообщение <b>«старт»</b>. Зефирка получает его — и только тогда начинает танцевать.</p>
+  <p>Без сообщения Зефирка не знала бы, когда начинать: она бы начала слишком рано или слишком поздно.</p>
+  <div class="note">✨ Светящийся импульс на сцене показывает путь сообщения от одного спрайта к другому.</div>`,
+  vis:el=>{const A=[B.flag(),B.say('Зефирка, начинаем!',2),B.bcast('старт')],Z=[B.recv('старт'),B.say('Ура! Танцую!',1),B.repeat(4,[B.nextCostume(),B.chy(25),B.wait(0.2),B.chy(-25),B.wait(0.2)])];
+   el.innerHTML=`<div style="display:flex;gap:20px;align-items:center"><div style="display:flex;flex-direction:column;gap:10px">${codeBox(A,.64,'Спрайт «Бит»')}${codeBox(Z,.64,'Спрайт «Зефирка»')}</div><div id="sh"></div></div>`;
+   mountStage($('#sh',el),{w:440,backdrops:['поле'],sprites:[{name:'Бит',art:'bot',x:-130,y:-50,size:90,scripts:[A]},{name:'Зефирка',art:'zefi',x:120,y:-50,size:100,scripts:[Z]}]})}}
+ ],
+ task:{title:'Передай сообщение',ins:'Распредели блоки между персонажами: Бит должен <b>передать</b> сообщение, а Зефирка — <b>получить то же самое</b> сообщение и ответить.',
+  mount(body,T){const items=[{id:'bI',block:B.bcast('игра'),kind:'stack'},{id:'rI',block:B.recv('игра'),kind:'hat'},{id:'bP',block:B.bcast('пока'),kind:'stack'},{id:'rP',block:B.recv('пока'),kind:'hat'}];
+   const board=new Board(shuffle(items));
+   body.style.flexDirection='column';body.innerHTML=`<div style="flex:1;display:flex;gap:18px;min-height:0"><div class="code-area" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#2a3290;font-size:19px">${artIcon('bot',50)} Спрайт «Бит»</div><div id="sA"></div></div>
+    <div class="code-area" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#2a3290;font-size:19px">${artIcon('zefi',50)} Спрайт «Зефирка»</div><div id="sB"></div></div><div id="sh" style="display:flex;align-items:center"></div></div>
+    <div class="pool" data-pool="1" id="pool" style="justify-content:center;align-items:center;flex:none;min-height:96px"></div>`;
+   const mA=()=>[B.flag(),B.say('Привет! Давай играть!',2),SL('a','stack',fillOf(board,'a'))],mB=()=>[SL('b','hat',fillOf(board,'b')),B.say('Давай!',1),B.repeat(3,[B.chy(30),B.wait(0.2),B.chy(-30),B.wait(0.2)])];
+   const draw=()=>{scriptSlots($('#sA',body),mA(),board,.8);scriptSlots($('#sB',body),mB(),board,.8);$('#pool',body).innerHTML=poolHTML(board)};
+   draw();const kinds={a:'stack',b:'hat'};
+   DnD(body,{board,html:id=>blk(board.items[id].block,.72),changed:draw,say:T.say,canPlace:(id,s)=>board.items[id].kind===kinds[s]?true:(kinds[s]==='hat'?'Сюда, в начало программы, встаёт только блок-«шапочка».':'Сюда встаёт блок с выступом снизу и вырезом сверху.')});
+   const stg=mountStage($('#sh',body),{w:360,backdrops:['поле'],title:'Сцена',sprites:[{name:'Бит',art:'bot',x:-110,y:-50,size:80},{name:'Зефирка',art:'zefi',x:110,y:-50,size:90}]});
+   return{check(){if(!board.placed.a||!board.placed.b)return{ok:false,incomplete:true,hint:'Положи по одному блоку каждому персонажу.'};
+     const a=board.placed.a,b=board.placed.b;const ok=(a==='bI'&&b==='rI')||(a==='bP'&&b==='rP');markSlots(body,{a:ok,b:ok});
+     return ok?{ok:true}:{ok:false,hint:'Имя сообщения у передачи и у получения должно быть одинаковым — иначе Зефирка его не услышит!'}},
+    retry(){board.clear();draw()},
+    onSuccess(){stg.sprites[0].scripts=[mA()];stg.sprites[1].scripts=[mB()];stg.flag()}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 9. КОНСТРУКТОР ИГР
+   ========================================================= */
+const MINI=(bd,spr)=>`<div style="position:relative;width:100%;height:120px;border-radius:12px;overflow:hidden;border:2px solid #d9dceb">${bdSVG(bd)}${spr.map(([a,x,y,s])=>`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%)">${artIcon(a,s)}</div>`).join('')}</div>`;
+const COMP=[['📖','Сюжет','история игры: кто герой и что с ним происходит'],['🎯','Цель','результат, которого должен достичь игрок'],['📏','Правила','условия и ограничения: что можно и что нельзя'],['🌍','Игровой мир','место, где происходит действие'],['🦸','Персонажи','герои игры'],
+ ['🧱','Игровые объекты','предметы и препятствия'],['🎮','Управление','действия игрока: клавиши, мышь'],['🪜','Игровые уровни','отдельные этапы игры'],['🧩','Программы','команды, которые управляют объектами'],['🎵','Звуковое сопровождение','музыка и звуки']];
+STATIONS.push({name:'Конструктор игр',color:'linear-gradient(135deg,#59c059,#2e8b3e)',glow:'#8cff8c',icon:ICO.build,bg:'linear-gradient(135deg,#43a047,#c5e1a5)',
+ ill:()=>`<div style="display:grid;grid-template-columns:repeat(3,48px);gap:6px">${['🌍','🦸','🎮','🎯','🧱','🎵'].map(e=>`<div style="width:48px;height:48px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 0 rgba(0,0,0,.2)">${e}</div>`).join('')}</div>`,
+ theory:[
+ {title:'Что такое компьютерная игра',wide:true,say:'Все эти игры маленькие и разные — но устроены похоже!',
+  text:`<div class="def"><b>Компьютерная игра</b> — это интерактивная программа, в которой игрок выполняет действия, соблюдает правила и стремится достичь определённой цели.</div>
+  <p><b>Интерактивная</b> — значит, игра отвечает на действия игрока: нажал клавишу — герой прыгнул.</p>
+  <p>Игры бывают очень разными, но у каждой есть цель, правила, герои и место действия.</p>`,
+  vis:`<div style="display:grid;grid-template-columns:repeat(3,250px);gap:16px">${[['Лабиринт','лес',[['bug',22,70,60],['flag',82,30,60]],'Проведи жука по тропинке к флажку, не касаясь деревьев.'],['Космический полёт','космос',[['rocket',30,60,70],['star',75,30,50]],'Управляй ракетой и долети до звезды.'],['Подводный мир','море',[['fish',35,50,70],['star',78,70,44]],'Помоги рыбке найти морскую звезду.']].map(([n,bd,s,d],i)=>`<div class="card" style="animation:cardIn .5s ${i*.15}s backwards">${MINI(bd,s)}<h4 style="margin-top:8px">🎮 ${n}</h4><p>${d}</p></div>`).join('')}</div>`},
+ {title:'Из чего состоит игра (1)',full:el=>{el.style.flexDirection='column';el.innerHTML=`<h2 class="h-font" style="font-size:30px;color:#2a3290">Из чего состоит игра: часть 1</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1;margin-top:10px">${COMP.slice(0,5).map((c,i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;animation:cardIn .5s ${i*.1}s backwards"><div style="font-size:52px">${c[0]}</div><h4 style="font-size:22px">${c[1]}</h4><p style="font-size:17px">${c[2]}</p></div>`).join('')}</div>
+  <div class="card" style="margin-top:14px;font-size:18px;background:#fffbea;border-color:#ffe08a"><b>Пример — игра «Лабиринт».</b> Сюжет: жук заблудился в лесу. Цель: дойти до флажка. Правило: нельзя касаться деревьев. Игровой мир: лес. Персонаж: жук.</div>`},say:'Каждая составляющая — как деталь конструктора.'},
+ {title:'Из чего состоит игра (2)',full:el=>{el.style.flexDirection='column';el.innerHTML=`<h2 class="h-font" style="font-size:30px;color:#2a3290">Из чего состоит игра: часть 2</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1;margin-top:10px">${COMP.slice(5).map((c,i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;animation:cardIn .5s ${i*.1}s backwards"><div style="font-size:52px">${c[0]}</div><h4 style="font-size:22px">${c[1]}</h4><p style="font-size:17px">${c[2]}</p></div>`).join('')}</div>
+  <div class="card" style="margin-top:14px;font-size:18px;background:#fffbea;border-color:#ffe08a"><b>Пример — игра «Космический полёт».</b> Объекты: звезда и астероиды. Управление: стрелки. Уровни: сначала ближний космос, потом дальний. Программы двигают ракету. Звуки: гул мотора и звон звезды.</div>`},say:'Без программ игра не оживёт!'},
+ {title:'Инструменты Scratch для игры',full:el=>{el.style.flexDirection='column';const T=[['Фоны','игровой мир и уровни',B.backdrop('Лес')],['Спрайты','персонажи и предметы',null,'bot'],['Костюмы','анимация',B.nextCostume()],['Циклы','повторяющиеся действия',B.forever()],['Сенсоры','проверка касаний',B.touching('край')],['События','запуск действий',B.flag()],['Сообщения','согласование действий',B.bcast('старт')],['Звуки','звуковое сопровождение',B.sound('Звон')]];
+  el.innerHTML=`<h2 class="h-font" style="font-size:30px;color:#2a3290">Какие инструменты Scratch создают игру</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:1;margin-top:10px">${T.map(([n,d,b,a],i)=>`<div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;text-align:center;animation:cardIn .5s ${i*.08}s backwards"><h4 style="font-size:22px">${n}</h4><div style="height:110px;display:flex;align-items:center">${b?blk(b,.62):artIcon(a,100)}</div><p style="font-size:17px">→ <b>${d}</b></p></div>`).join('')}</div>`},say:'Все эти инструменты ты уже изучил на прошлых станциях!'},
+ {title:'Разберём маленькие игры',full:el=>{el.style.flexDirection='column';const G=[['Поймай бабочку','поле',[['bot',25,70,60],['butterfly',72,35,56]],[['Игровой мир','фон «Луг»'],['Персонажи','спрайты Бит и Бабочка'],['Анимация','костюмы бабочки + цикл «повторять всегда»'],['Управление','события «когда клавиша нажата»'],['Касание','сенсор «касается Бабочка?»']]],
+   ['Звёздная дорожка','космос',[['rocket',25,65,64],['star',75,30,48]],[['Уровни','фоны «Космос 1» и «Космос 2»'],['Цель','долететь до звезды'],['Касание звезды','сенсор + «если — то»'],['Новый уровень','блок «следующий фон»'],['Звук','«играть звук до конца»']]],
+   ['Морской концерт','море',[['fish',30,55,64],['drum',75,70,50]],[['Запуск','зелёный флажок'],['Очерёдность','сообщения: рыбка передаёт «начали»'],['Ответ','барабан: «когда я получу начали»'],['Повторение','цикл «повторить 4 раза»'],['Звуки','звуковое сопровождение']]]];
+  el.innerHTML=`<h2 class="h-font" style="font-size:30px;color:#2a3290">Разберём маленькие игры</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1;margin-top:10px">${G.map(([n,bd,s,L],i)=>`<div class="card" style="display:flex;flex-direction:column;gap:8px;animation:cardIn .5s ${i*.12}s backwards">${MINI(bd,s)}<h4 style="font-size:21px">🎮 ${n}</h4>${L.map(([a,b])=>`<p style="font-size:16px">• <b>${a}:</b> ${b}</p>`).join('')}</div>`).join('')}</div>`},say:'Это три разные игры. В каждой работают знакомые инструменты.'}
+ ],
+ task:{title:'Собери компьютерную игру',ins:'Перетащи к каждой составляющей игры инструмент Scratch, с помощью которого её создают.',
+  mount(body,T){const P8=[['world','🌍 Игровой мир','Фоны'],['chars','🦸 Персонажи','Спрайты'],['anim','🎞 Анимация','Костюмы'],['loop','🔁 Повторяющиеся действия','Циклы'],['touch','💥 Проверка касаний','Сенсоры'],['start','🚩 Запуск действий','События'],['msg','✉ Согласование действий','Сообщения'],['snd','🎵 Звуковое сопровождение','Звуки']];
+   const board=new Board(shuffle(P8.map(p=>({id:p[0],html:p[2]}))));
+   body.style.flexDirection='column';body.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:1" id="g"></div><div class="pool" data-pool="1" id="pool" style="justify-content:center;align-items:center;flex:none;min-height:84px"></div>`;
+   const draw=()=>{$('#g',body).innerHTML=P8.map(([k,n])=>`<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:10px"><b style="font-size:19px;color:#2a3290;text-align:center">${n}</b><div class="slot ${board.placed[k]?'filled':'empty'}" data-slot="${k}" data-ph="инструмент?" style="height:62px">${slotFill(board,k)}</div></div>`).join('');$('#pool',body).innerHTML=poolHTML(board)};
+   draw();DnD(body,{board,html:id=>`<div class="itm txt">${board.items[id].html}</div>`,changed:draw,say:T.say});
+   return{check(){if(P8.some(p=>!board.placed[p[0]]))return{ok:false,incomplete:true,hint:'Подбери инструмент для каждой составляющей.'};const res={};P8.forEach(p=>res[p[0]]=board.placed[p[0]]===p[0]);markSlots(body,res);
+     const bad=P8.find(p=>!res[p[0]]);if(!bad)return{ok:true};const H={world:'Место действия игры — это то, что видно на сцене позади всех.',chars:'Герои и предметы в Scratch — это…',anim:'Анимация — это быстрая смена картинок спрайта.',loop:'Повторять команды помогают C-образные блоки.',touch:'Касания проверяют голубые блоки.',start:'Программы запускают блоки-«шапочки».',msg:'Чтобы персонажи действовали по очереди, они передают друг другу…',snd:'Музыку и звуки добавляют на вкладке…'};return{ok:false,hint:H[bad[0]]}},
+    retry(){P8.forEach(p=>{if(board.placed[p[0]]&&board.placed[p[0]]!==p[0])board.unplace(p[0])});draw()},
+    onSuccess(){const tm=timers();body.innerHTML=`<div style="flex:1;display:flex;gap:26px;align-items:center;justify-content:center"><div id="chips" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:470px">${P8.map(p=>`<div class="ch" style="background:#fff;border:3px solid #dfe4ff;border-radius:14px;padding:8px 10px;font-weight:800;color:#2a3290;font-size:16px;opacity:.45;transition:.3s">${p[1]} → ${p[2]}</div>`).join('')}</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div id="sh"></div><b id="cap" style="color:#2a3290;font-size:18px;height:26px">Собираем игру…</b></div></div>`;
+     const Bt=[B.flag(),B.goto(-170,-70),B.glide(3,110,-70),B.bcast('ура')],Ap=[B.flag(),B.show(),B.waitUntil(B.touching('Бит')),B.startSound('Хлоп'),B.hide()],Bf=[B.flag(),B.forever([B.nextCostume(),B.wait(0.2)])],Bf2=[B.recv('ура'),B.sound('Ура'),B.say('Победа!',2)];
+     const stg=mountStage($('#sh',body),{w:470,title:'Игра «Поймай яблоко»',backdrops:['лес'],sprites:[{name:'Бит',art:'bot',x:-170,y:-70,size:80,rot:false,scripts:[Bt]},{name:'Яблоко',art:'apple',x:120,y:-70,size:100,scripts:[Ap]},{name:'Бабочка',art:'butterfly',x:60,y:80,size:90,scripts:[Bf,Bf2]}]});
+     const bd=$('.bd',stg.el);bd.style.opacity=0;bd.style.transition='opacity .6s';stg.sprites.forEach(s=>{s.visible=false});stg.render();
+     const ch=$$('.ch',body);const lit=i=>{ch[i].style.opacity=1;ch[i].style.borderColor='#4cd964';ch[i].style.background='#e8fff0';Snd.page()};
+     tm(()=>{lit(0);bd.style.opacity=1;$('#cap',body).textContent='Фоны создают игровой мир'},500);
+     tm(()=>{lit(1);stg.sprites.forEach(s=>s.visible=true);stg.render();$('#cap',body).textContent='Спрайты — персонажи и предметы'},1300);
+     tm(()=>{for(let i=2;i<8;i++)lit(i);$('#cap',body).textContent='Программы оживляют игру!';stg.flag()},2200)}}}}
+});
+
+/* =========================================================
+   СТАНЦИЯ 10. ПУТЬ РАЗРАБОТЧИКА
+   ========================================================= */
+const STEPS=[['Придумать идею и сюжет игры','Подумай, о чём будет игра: кто герой, где он и что с ним случилось. Запиши идею в двух-трёх предложениях.','<circle cx="40" cy="32" r="20" fill="#ffe27a" stroke="#e0a400" stroke-width="3"/><rect x="31" y="52" width="18" height="12" rx="3" fill="#b0bec5"/><path d="M33 34 l7 -8 l7 8" stroke="#e0a400" stroke-width="3" fill="none"/><path d="M14 14 l5 5 M66 14 l-5 5 M40 2 v7" stroke="#ffbf00" stroke-width="3" stroke-linecap="round"/>'],
+ ['Определить цель и правила','Реши, чего должен добиться игрок, что ему можно делать, а что нельзя.','<circle cx="40" cy="38" r="26" fill="#fff" stroke="#e5484d" stroke-width="5"/><circle cx="40" cy="38" r="15" fill="#fff" stroke="#e5484d" stroke-width="5"/><circle cx="40" cy="38" r="5" fill="#e5484d"/><path d="M40 38 L66 10" stroke="#2a3290" stroke-width="4"/><path d="M62 8 l8 -2 l-2 8z" fill="#2a3290"/>'],
+ ['Составить алгоритм','Запиши по шагам, что делает каждый персонаж: словами или блок-схемой.','<ellipse cx="40" cy="10" rx="16" ry="7" fill="#e8fff0" stroke="#22b14c" stroke-width="3"/><path d="M40 17 v6" stroke="#4c5bd4" stroke-width="3"/><path d="M40 24 L58 36 L40 48 L22 36Z" fill="#fff6dc" stroke="#e0a400" stroke-width="3"/><path d="M40 48 v6" stroke="#4c5bd4" stroke-width="3"/><rect x="24" y="55" width="32" height="14" rx="2" fill="#fff" stroke="#4c5bd4" stroke-width="3"/>'],
+ ['Создать фоны и персонажей','Выбери или нарисуй фоны для мест действия и спрайты для героев и предметов.','<rect x="6" y="10" width="68" height="50" rx="5" fill="#8fd3ff" stroke="#2a3290" stroke-width="3"/><path d="M6 46 Q30 30 50 44 T74 40 V60 H6Z" fill="#59c059"/><circle cx="58" cy="22" r="6" fill="#ffe27a"/><rect x="22" y="30" width="14" height="14" rx="4" fill="#4c97ff"/><circle cx="29" cy="26" r="6" fill="#eaf2ff" stroke="#2a3290" stroke-width="2"/>'],
+ ['Запрограммировать действия персонажей','Собери из блоков программы: движение, управление клавишами, смену фонов.','<path d="M8 12 c8 -10 24 -10 32 0 h28 v16 h-60z" fill="#FFBF00"/><rect x="8" y="30" width="56" height="14" rx="3" fill="#4C97FF"/><rect x="8" y="46" width="60" height="14" rx="3" fill="#9966FF"/><rect x="8" y="62" width="44" height="12" rx="3" fill="#FFAB19"/>'],
+ ['Настроить взаимодействие, анимацию и звуки','Добавь проверки касаний, смену костюмов и звуки, а для согласования используй сообщения.','<circle cx="26" cy="40" r="16" fill="#4c97ff"/><circle cx="52" cy="40" r="14" fill="#ff5a5a"/><path d="M38 14 l3 8 l8 -1 l-6 5 l4 7 l-9 -4 l-7 4 l3 -8 l-6 -5 l8 0z" fill="#ffd23f"/><path d="M60 8 v16 a5 5 0 1 1 -3 -4 v-10 l12 -3 v14 a5 5 0 1 1 -3 -4 v-9z" fill="#cf63cf"/>'],
+ ['Запустить и протестировать игру','Нажми на зелёный флажок и проверь всё: работают ли клавиши, касания, переходы.','<path d="M14 8 v60" stroke="#45993D" stroke-width="5" stroke-linecap="round"/><path d="M16 10 c10 -7 20 7 30 0 c4 -3 8 -3 12 -2 v24 c-4 -1 -8 -1 -12 2 c-10 7 -20 -7 -30 0z" fill="#4CBF56"/><circle cx="54" cy="52" r="12" fill="#fff" stroke="#2a3290" stroke-width="4"/><path d="M63 61 l10 10" stroke="#2a3290" stroke-width="5" stroke-linecap="round"/>'],
+ ['Исправить ошибки и сохранить проект','Найди, что работает не так, исправь программу и сохрани проект: «Файл» → «Сохранить на свой компьютер».','<rect x="8" y="10" width="44" height="50" rx="4" fill="#4c5bd4"/><rect x="16" y="10" width="26" height="16" fill="#e3e7ff"/><rect x="16" y="36" width="28" height="18" rx="2" fill="#fff"/><path d="M50 66 l20 -20 a8 8 0 1 0 -8 -8 l-20 20z" fill="#b0bec5" stroke="#5a6090" stroke-width="3"/>']];
+const stepIco=(i,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 80 76">${STEPS[i][2]}</svg>`;
+STATIONS.push({name:'Путь разработчика',color:'linear-gradient(135deg,#f093fb,#9c27b0)',glow:'#f5a3ff',icon:ICO.path,bg:'linear-gradient(135deg,#8e24aa,#e1bee7)',
+ ill:()=>`<svg viewBox="0 0 200 150" style="width:100%;height:100%"><path d="M10 140 C40 80 160 120 150 60 S80 20 170 12" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".6"/><path d="M10 140 C40 80 160 120 150 60 S80 20 170 12" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="8 8"/>${[[14,136],[70,104],[140,96],[150,58],[110,36],[166,14]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="9" fill="${['#ffd23f','#4c97ff','#59c059','#ff5a5a','#ffab19','#ff7ab8'][i]}" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`,
+ theory:[
+ {title:'Дорожная карта разработчика',full:el=>{el.style.flexDirection='column';el.innerHTML=`<div style="display:flex;align-items:center;gap:16px"><h2 class="h-font" style="font-size:30px;color:#2a3290;flex:1">Дорожная карта: 8 этапов создания игры</h2><button class="btn small green" id="go">▶ Пройти путь</button></div>
+   <div style="flex:1;display:flex;gap:18px;min-height:0;margin-top:6px"><div id="rm" style="position:relative;flex:1"></div><div id="det" class="card" style="width:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"></div></div>`;
+   const rm=$('#rm',el);const W=940,H=470;const pts=[[70,380],[250,400],[420,330],[330,210],[150,150],[300,60],[560,90],[760,150]];
+   rm.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0"><path id="road" d="M${pts.map(p=>p.join(' ')).join(' L')}" stroke="#d9dcf5" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pts.map(p=>p.join(' ')).join(' L')}" stroke="#fff" stroke-width="4" stroke-dasharray="12 12" fill="none" stroke-linejoin="round"/></svg>`+
+    pts.map((p,i)=>`<div class="rmn" data-i="${i}" style="position:absolute;left:${p[0]-56}px;top:${p[1]-52}px;width:112px;display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:cardIn .5s ${i*.08}s backwards"><div style="width:86px;height:82px;border-radius:22px;background:#fff;border:4px solid #b9c1ef;box-shadow:0 6px 0 #b9c1ef,0 10px 16px rgba(40,50,120,.2);display:flex;align-items:center;justify-content:center;position:relative;transition:.25s" class="rmb">${stepIco(i,62)}<span style="position:absolute;left:-12px;top:-12px;width:32px;height:32px;border-radius:50%;background:#9c27b0;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border:3px solid #fff">${i+1}</span></div><div style="font-size:13.5px;font-weight:800;color:#2a3290;text-align:center;margin-top:6px;line-height:1.15;background:rgba(255,255,255,.85);border-radius:8px;padding:1px 4px">${STEPS[i][0]}</div></div>`).join('')+`<div id="tok" style="position:absolute;left:${pts[0][0]-30}px;top:${pts[0][1]-110}px;transition:left .7s ease,top .7s ease;pointer-events:none">${artIcon('bot',60)}</div>`;
+   const show=i=>{$$('.rmb',rm).forEach((b,k)=>{b.style.borderColor=k===i?'#9c27b0':'#b9c1ef';b.style.transform=k===i?'scale(1.12)':'';b.style.boxShadow=k===i?'0 6px 0 #9c27b0,0 0 24px rgba(156,39,176,.6)':'0 6px 0 #b9c1ef,0 10px 16px rgba(40,50,120,.2)'});
+    $('#det',el).innerHTML=`<div style="font-size:15px;font-weight:900;color:#9c27b0">ЭТАП ${i+1}</div>${stepIco(i,120)}<h4 style="font-size:23px;justify-content:center">${STEPS[i][0]}</h4><p style="font-size:18px">${STEPS[i][1]}</p>`;$('#tok',rm).style.left=(pts[i][0]-30)+'px';$('#tok',rm).style.top=(pts[i][1]-112)+'px'};
+   show(0);rm.onclick=e=>{const n=e.target.closest('.rmn');if(n){Snd.page();show(+n.dataset.i)}};
+   const tm=timers();$('#go',el).onclick=()=>{Snd.click();STEPS.forEach((_,i)=>tm(()=>{show(i);Snd.page()},i*1500))}},say:'Нажимай на этапы дорожной карты или «Пройти путь».'},
+ {title:'Тестирование и исправление ошибок',wide:true,say:'Ошибки бывают у всех программистов. Главное — найти и исправить!',
+  text:`<div class="def"><b>Тестирование</b> — это проверка игры: запускаем её и смотрим, всё ли работает так, как задумано.</div>
+  <p><b>Ошибка</b> в программе — место, где компьютер делает не то, что мы хотели. Программисты называют её «баг» (по-английски — «жучок»).</p>
+  <p><b>Как исправлять:</b> найди, какой персонаж ведёт себя неправильно, открой его программу и проверь блоки и числа в окошках.</p>
+  <p><b>Сохранение:</b> меню <b>«Файл» → «Сохранить на свой компьютер»</b>.</p>`,
+  vis:`<div style="display:flex;gap:26px;align-items:center"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#c2185b;font-size:18px">🐞 Ошибка</b>${codeBox([B.key('left'),B.chx(10)],.85)}<p style="max-width:260px;text-align:center;font-size:16px">Нажимаем стрелку влево, а герой идёт <b>вправо</b>!</p></div><div style="font-size:42px">➜</div>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b style="color:#13802f;font-size:18px">🔧 Исправлено</b>${codeBox([B.key('left'),B.chx(-10)],.85)}<p style="max-width:260px;text-align:center;font-size:16px">Число <b>−10</b>: теперь герой идёт влево.</p></div></div>`}
+ ],
+ task:{title:'Стань разработчиком',ins:'Расставь восемь этапов создания игры в правильном порядке: перетащи карточки в клетки с номерами 1–8.',
+  mount(body,T){const board=new Board(shuffleDiff(STEPS.map((s,i)=>({id:'e'+i,html:`<span style="display:flex;align-items:center;gap:6px">${stepIco(i,26)}${s[0]}</span>`}))));
+   body.innerHTML=`<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:10px 16px" id="g"></div><div class="pool" data-pool="1" id="pool" style="width:470px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;flex:none;gap:6px;padding:8px"></div>`;
+   const draw=()=>{$('#g',body).innerHTML=STEPS.map((s,i)=>`<div style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#d07ae0,#9c27b0);color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #6a1b7a">${i+1}</span><div class="slot ${board.placed['p'+i]?'filled':'empty'}" data-slot="p${i}" data-ph="этап ${i+1}" style="flex:1;height:100%;min-height:56px;padding:3px">${slotFill(board,'p'+i)}</div></div>`).join('');$('#pool',body).innerHTML=poolHTML(board);
+    $$('.itm.txt',body).forEach(e=>{e.style.fontSize='15px';e.style.padding='4px 8px';e.style.boxShadow='0 3px 0 #9aa7f0'})};
+   draw();DnD(body,{board,html:id=>`<div class="itm txt" style="font-size:16px;padding:6px 10px">${board.items[id].html}</div>`,changed:draw,say:T.say});const tm=timers();
+   return{check(){if(STEPS.some((_,i)=>!board.placed['p'+i]))return{ok:false,incomplete:true,hint:'Заполни все восемь клеток.'};const res={};STEPS.forEach((_,i)=>res['p'+i]=board.placed['p'+i]==='e'+i);markSlots(body,res);
+     const b=STEPS.findIndex((_,i)=>!res['p'+i]);if(b<0)return{ok:true};const H=['Всё начинается с идеи: о чём будет игра?','Когда идея есть, решают, какая у игры цель и правила.','Перед сборкой программ составляют план — алгоритм.','Прежде чем программировать, нужны фоны и персонажи.','Когда герои готовы, их программируют.','Касания, анимацию и звуки добавляют к готовым программам.','Готовую игру запускают и тестируют.','В конце исправляют ошибки и сохраняют проект.'];return{ok:false,hint:`Проверь этап ${b+1}. ${H[b]}`}},
+    retry(){STEPS.forEach((_,i)=>{if(board.placed['p'+i]&&board.placed['p'+i]!=='e'+i)board.unplace('p'+i)});draw()},
+    onSuccess(){$$('.slot',body).forEach((s,i)=>tm(()=>{s.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350});Snd.page()},i*180));tm(()=>FX.rain(120),1600)}}}}
+});
+})(STATIONS_DATA.ru);
+
+(function(STATIONS){
 ART.bug=[{name:'жук',r:22,svg:`<ellipse cx="-2" cy="0" rx="22" ry="18" fill="#ff4b4b" stroke="#8a1c1c" stroke-width="2.5"/><path d="M-24 0 H20" stroke="#8a1c1c" stroke-width="2.5"/><circle cx="-10" cy="-8" r="4" fill="#3b0d0d"/><circle cx="-10" cy="8" r="4" fill="#3b0d0d"/><circle cx="6" cy="-9" r="3.5" fill="#3b0d0d"/><circle cx="6" cy="9" r="3.5" fill="#3b0d0d"/><circle cx="24" cy="0" r="9" fill="#2b2b3a"/><circle cx="27" cy="-4" r="2.5" fill="#fff"/><circle cx="27" cy="4" r="2.5" fill="#fff"/><path d="M30 -6 Q38 -14 40 -10 M30 6 Q38 14 40 10" stroke="#2b2b3a" stroke-width="2" fill="none"/>`}];
 Stage.prototype.run=function(spName,list){const sp=spName?this.spr(spName):{stage:true,name:'Сцена'};this.threads.push({sp,sc:list,gen:this.runList(sp,list)});this.wake()};
 function timers(){const T=[];CLEANUPS.push(()=>T.forEach(clearTimeout));return(f,ms)=>{const id=setTimeout(f,ms);T.push(id);return id}}
@@ -1081,8 +1805,6 @@ STATIONS.push({name:'Циклдер ғаламшары',color:'linear-gradient(1
      const bad=sit.find(([k])=>!res[k]);if(!bad)return{ok:true};const H={rep:'Егер қайталану саны нақты белгілі болса — терезесінде саны бар цикл қажет.',fore:'Ойын бойы тоқтаусыз жүретін әрекетті шексіз цикл орындайды.',until:'Егер бір оқиға болған кезде тоқтау керек болса — шарты бар цикл қажет.'};return{ok:false,hint:H[bad[0]]}},
     retry(){sit.forEach(([k])=>{if(board.placed[k]&&board.placed[k]!==k)board.unplace(k)});draw()}}}}
 });
-</script>
-<script>
 function arrowPad(stg){const p=h(`<div class="arrowpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>`);let iv=null,k=null;
  const stop=()=>{if(iv)clearInterval(iv);iv=null;if(k)KEYS.delete(k);k=null};
  p.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();stop();k=b.dataset.k;FOCUS=stg;KEYS.add(k);stg.keyHat(k);iv=setInterval(()=>{stg.keyHat(k)},110)});
@@ -1346,12 +2068,48 @@ STATIONS.push({name:'Әзірлеуші жолы',color:'linear-gradient(135deg,
     retry(){STEPS.forEach((_,i)=>{if(board.placed['p'+i]&&board.placed['p'+i]!=='e'+i)board.unplace('p'+i)});draw()},
     onSuccess(){$$('.slot',body).forEach((s,i)=>tm(()=>{s.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:350});Snd.page()},i*180));tm(()=>FX.rain(120),1600)}}}}
 });
+})(STATIONS_DATA.kk);
+
+let STATIONS=STATIONS_DATA[LANG];
+
+function setLang(l){
+ if(l!=='kk'&&l!=='ru')return;
+ if(LANG===l)return;
+ LANG=l;
+ Store.set(KEY+'_lang',l);
+ STATIONS=STATIONS_DATA[LANG];
+ document.documentElement.lang=l;
+ document.title=U().docTitle;
+ Snd.click();
+ const act=$('.screen.active');
+ const id=act?act.id:'scr-home';
+ if(id==='scr-station'){
+  const savedPage=cur.page,savedMode=cur.mode,savedI=cur.i;
+  buildStation();
+  cur={i:savedI,mode:savedMode,page:savedPage,task:null};
+  const st=STATIONS[savedI],s=$('#scr-station');
+  $('.ico',s).style.background=st.color;$('.ico',s).innerHTML=st.icon;$('.sn',s).textContent=savedI+1;$('.stt',s).textContent=st.name;
+  updateProg();
+  setMode(savedMode);
+ }else if(id==='scr-map'){
+  renderMap();
+ }else if(id==='scr-final'){
+  showFinal();
+ }else{
+  renderHome();
+ }
+}
+document.addEventListener('click',e=>{
+ const lb=e.target.closest('[data-lang]');
+ if(lb)setLang(lb.dataset.lang);
+});
 </script>
+
+
 <script>
-/* ================= ЭКРАНЫ ================= */
+/* ================= ЭКРАНЫ / ЭКРАНДАР ================= */
 function show(name){if(name!=='station')clearLive();$$('.screen').forEach(s=>s.classList.toggle('active',s.id==='scr-'+name));
  if(name==='map')renderMap();if(name==='home')renderHome()}
-const GREET='Сәлем, болашақ әзірлеуші! Бүгін біз Scratch құралдарын еске түсіреміз және біліміміз компьютерлік ойындар жасауға қалай көмектесетінін білеміз. Академияның барлық станцияларына барып, интерактивті тапсырмаларды орында!';
 const PAD_SVG=(c1,c2)=>`<svg width="150" height="100" viewBox="0 0 150 100"><defs><linearGradient id="pd${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M30 18 H120 C142 18 150 40 146 66 C143 88 128 96 116 84 L100 68 H50 L34 84 C22 96 7 88 4 66 C0 40 8 18 30 18Z" fill="url(#pd${c1.slice(1)})" stroke="rgba(0,0,0,.25)" stroke-width="3"/><path d="M30 40 v20 M20 50 h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="108" cy="42" r="7" fill="#ffd23f"/><circle cx="122" cy="54" r="7" fill="#4cd964"/><circle cx="94" cy="54" r="7" fill="#ff5fa2"/><circle cx="108" cy="66" r="7" fill="#7ff0ff"/><rect x="60" y="30" width="30" height="8" rx="4" fill="rgba(255,255,255,.5)"/></svg>`;
 function renderHome(){const s=$('#scr-home');const has=P.done.length>0||P.started;
  s.innerHTML=`<div class="top-tools">${toolBtns()}</div>
@@ -1363,21 +2121,21 @@ function renderHome(){const s=$('#scr-home');const has=P.done.length>0||P.starte
  <div class="deco floaty" style="right:330px;bottom:60px;--r:12deg;animation-delay:-2.5s">${PAD_SVG('#6fb0ff','#2f5fd0')}</div>
  <div class="deco floaty" style="right:380px;top:30px;animation-delay:-1.5s">${artIcon('rocket',90)}</div>
  <div class="deco floaty" style="left:360px;bottom:40px;animation-delay:-3.5s">${artIcon('star',70)}</div>
- <div class="home-wrap"><div class="home-badge h-font">3-сынып</div><div class="home-title h-font">Ойын<br>әзірлеушілер академиясы</div><div class="home-sub h-font">Scratch-тегі менің ойыным</div>
- <div class="home-row"><div id="hr"></div><div class="bubble pop">${GREET}</div></div>
- <div class="home-btns"><button class="btn big green pulse" id="hStart">▶ Оқуды бастау</button>${has?`<button class="btn big orange" id="hCont">⏩ Оқуды жалғастыру</button>`:''}</div></div>`;
+ <div class="home-wrap"><div class="home-badge h-font">${U().gradeBadge}</div><div class="home-title h-font">${U().homeTitle}</div><div class="home-sub h-font">${U().homeSub}</div>
+ <div class="home-row"><div id="hr"></div><div class="bubble pop">${U().greet}</div></div>
+ <div class="home-btns"><button class="btn big green pulse" id="hStart">${U().startBtn}</button>${has?`<button class="btn big orange" id="hCont">${U().contBtn}</button>`:''}</div></div>`;
  const r=robotEl();r.style.width='150px';r.style.height='182px';$('#hr',s).appendChild(r);
  $('#hStart',s).onclick=()=>{Snd.click();P.started=true;saveP();show('map')};
  if($('#hCont',s))$('#hCont',s).onclick=()=>{Snd.click();const n=nextRec();if(P.done.length===10)showFinal();else openStation(isDone(P.last)?n:P.last)}}
 function nextRec(){for(let i=0;i<10;i++)if(!isDone(i))return i;return 0}
 function renderMap(){const s=$('#scr-map');const rec=nextRec(),all=P.done.length===10;
- s.innerHTML=`<div class="map-head"><button class="btn small gray" id="mHome">🏠 Басты бет</button><div class="map-title h-font" style="flex:1">🗺 Академия картасы</div>
-  <div class="prog"><span class="ptxt"></span><div class="bar"><i></i></div></div>${all?'<button class="btn small orange pulse" id="mFin">🏆 Кубок</button>':''}${toolBtns()}</div>
+ s.innerHTML=`<div class="map-head"><button class="btn small gray" id="mHome">${U().homeBtn}</button><div class="map-title h-font" style="flex:1">${U().mapTitle}</div>
+  <div class="prog"><span class="ptxt"></span><div class="bar"><i></i></div></div>${all?`<button class="btn small orange pulse" id="mFin">${U().cupBtn}</button>`:''}${toolBtns()}</div>
  <svg class="map-path" id="mpath"></svg><div class="map-grid" id="mg"></div>
- <div class="map-robot"><div class="bubble pop">${all?'Барлық станциялар өтілді! Кубокты ал 🏆':(P.done.length?`Тамаша келе жатырсың! ${rec+1}-станциядан өтуге кеңес беремін.`:'Станцияны таңда. Біріншісінен бастауға кеңес беремін!')}</div><div id="mr"></div></div>`;
+ <div class="map-robot"><div class="bubble pop">${all?U().mapAllDone:(P.done.length?U().mapRec(rec):U().mapFirst)}</div><div id="mr"></div></div>`;
  $('#mr',s).appendChild(robotEl());
  const g=$('#mg',s);STATIONS.forEach((st,i)=>{const row=i<5?1:2,col=i<5?i+1:10-i;
-  const c=h(`<div class="st-card ${isDone(i)?'done':''} ${!all&&i===rec?'rec':''}" style="grid-row:${row};grid-column:${col};--glow:${st.glow};--bg:${st.bg};animation-delay:${i*.05}s"><div class="num">${i+1}</div><div class="star">${STAR_SVG}</div><div class="ill" style="background:${st.bg}">${st.ill()}</div><div class="check">✔</div><div class="nm">${st.name}</div><div class="stat">${isDone(i)?'✔ Өтілді':(i===rec?'⭐ Ұсынылады':'○ Өтілмеген')}</div></div>`);
+  const c=h(`<div class="st-card ${isDone(i)?'done':''} ${!all&&i===rec?'rec':''}" style="grid-row:${row};grid-column:${col};--glow:${st.glow};--bg:${st.bg};animation-delay:${i*.05}s"><div class="num">${i+1}</div><div class="star">${STAR_SVG}</div><div class="ill" style="background:${st.bg}">${st.ill()}</div><div class="check">✔</div><div class="nm">${st.name}</div><div class="stat">${isDone(i)?U().stDone:(i===rec?U().stRec:U().stTodo)}</div></div>`);
   c.onclick=()=>{Snd.click();openStation(i)};g.appendChild(c)});
  $('#mHome',s).onclick=()=>{Snd.click();show('home')};if($('#mFin',s))$('#mFin',s).onclick=()=>{Snd.click();showFinal()};updateProg();
  requestAnimationFrame(()=>{const p=$('#mpath',s),a=p.getBoundingClientRect();const pts=$$('.st-card',g).map((c,i)=>{const r=c.getBoundingClientRect();return[(r.left+r.width/2-a.left)/window.S,(r.top+r.height/2-a.top)/window.S]});
@@ -1395,19 +2153,21 @@ const CUP=`<svg class="cup" viewBox="0 0 300 300"><defs><linearGradient id="cg" 
  <path d="M92 52 C92 110 108 150 130 166" stroke="rgba(255,255,255,.55)" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`;
 function showFinal(){show('final');const s=$('#scr-final');
  s.innerHTML=`<div class="top-tools">${toolBtns()}</div><div class="fin"><div style="position:relative;display:flex;align-items:center;justify-content:center;height:280px"><div class="cup-glow"></div>${CUP}</div>
- <h1 class="h-font">Ойын әзірлеушілер академиясы сәтті аяқталды!</h1><p>Құттықтаймыз! Сен Scratch-тің негізгі құралдарын еске түсіріп, алгоритмдерді, циклдерді, басқаруды және кейіпкерлердің өзара әрекеттесуін қайталадың. Енді сен өз компьютерлік ойындарыңды жасауға дайынсың!</p>
- <div class="result-pill h-font">⭐ 10 станцияның ${P.done.length}-і өтілді</div>
- <div style="display:flex;gap:18px;margin-top:8px"><button class="btn purple" id="fMap">🗺 Картаға оралу</button><button class="btn" id="fTh">📖 Теорияны қайталау</button><button class="btn pink" id="fNew">↺ Қайта бастау</button></div></div>
+ <h1 class="h-font">${U().finTitle}</h1><p>${U().finBody}</p>
+ <div class="result-pill h-font">${U().finPill(P.done.length)}</div>
+ <div style="display:flex;gap:18px;margin-top:8px"><button class="btn purple" id="fMap">${U().finMap}</button><button class="btn" id="fTh">${U().finTh}</button><button class="btn pink" id="fNew">${U().finNew}</button></div></div>
  <div style="position:absolute;left:70px;bottom:40px" id="fr1"></div><div style="position:absolute;right:70px;bottom:40px" id="fr2"></div>`;
  const r1=robotEl(),r2=robotEl();r1.classList.add('happy');r2.classList.add('happy');r1.style.transform='scale(1.25)';r2.style.transform='scale(1.25) scaleX(-1)';$('#fr1',s).appendChild(r1);$('#fr2',s).appendChild(r2);
  const again=()=>{[r1,r2].forEach(r=>{r.classList.remove('happy');void r.getBoundingClientRect();r.classList.add('happy')})};const iv=setInterval(()=>{if(!s.classList.contains('active')){clearInterval(iv);return}again();FX.burst(200+Math.random()*1040,200+Math.random()*200,40)},3200);
  Snd.fanfare();FX.rain(220);setTimeout(()=>FX.burst(720,250,120,12),400);
  $('#fMap',s).onclick=()=>{Snd.click();show('map')};$('#fTh',s).onclick=()=>{Snd.click();openStation(0,'theory')};
- $('#fNew',s).onclick=()=>{Snd.click();modal('Қайта бастау керек пе?','Барлық жетістіктер мен жұлдыздар өшіріледі. Сенімдісің бе?',[['Иә, қайта бастау','pink',()=>{P={done:[],last:0,started:false};saveP();show('home')}],['Болдырмау','gray',null]])}}
+ $('#fNew',s).onclick=()=>{Snd.click();modal(U().resetTitle,U().resetBody,[[U().resetYes,'pink',()=>{P={done:[],last:0,started:false};saveP();show('home')}],[U().resetNo,'gray',null]])}}
 
-/* ================= ЗАПУСК ================= */
+/* ================= ЗАПУСК / ІСКЕ ҚОСУ ================= */
+document.documentElement.lang=LANG;
+document.title=U().docTitle;
 buildStation();fit();show('home');
-if(!Store.ok())setTimeout(()=>{const n=h(`<div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff4cc;color:#7a4a00;padding:6px 14px;border-radius:12px;font-weight:700;font-size:15px;z-index:80">Бұл браузерде жетістіктерді сақтау қолжетімсіз — нәтижелер бет жабылғанға дейін ғана сақталады.</div>`);$('#app').appendChild(n);setTimeout(()=>n.remove(),6000)},800);
+if(!Store.ok())setTimeout(()=>{const n=h(`<div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff4cc;color:#7a4a00;padding:6px 14px;border-radius:12px;font-weight:700;font-size:15px;z-index:80">${U().noStore}</div>`);$('#app').appendChild(n);setTimeout(()=>n.remove(),6000)},800);
 </script>
 </body>
 </html>
