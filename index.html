@@ -258,7 +258,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#070b24;font-family:
  <div id="signature">✦ <b>@informatika_school</b> ✦</div>
 </div>
 <script>
-<script>
 'use strict';
 /* ================= УТИЛИТЫ / УТИЛИТАЛАР ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -823,7 +822,7 @@ function subTabs(el,names,onPick){const bar=h(`<div class="subtabs">${names.map(
 function mountStage(host,o){return new Stage(host,o)}
 
 /* ================= КАРКАС СТАНЦИИ ================= */
-const STATIONS=[];
+let STATIONS=[];
 let cur={i:0,mode:'theory',page:0,task:null};
 const GOOD=()=>U().good;
 function say(msg,kind){const b=$('#st-bub');if(!b)return;b.innerHTML=kind==='hint'?`<span class="fb-hint">💡 ${msg}</span>`:msg;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(kind!=='quiet')robotReact(kind==='hint'?'think':'talk',kind==='hint'?2400:1600)}
@@ -880,7 +879,7 @@ function modal(title,text,btns){const m=h(`<div class="modal-bg"><div class="mod
 
 /* ---------- общий помощник: задание со слотами ---------- */
 function itemHTML(it){return it.block?blk(it.block,it.sc||.72):`<span>${it.html}</span>`}
-function poolHTML(board,cls){return board.free().map(id=>{const it=board.items[id];return `<div class="itm ${it.block?'':'txt'} ${cls||''}" data-item="${id}">${itemHTML(it)}</div>`}).join('')||'<div style="color:#8a93c9;font-weight:700;font-size:15px;padding:6px">${U().allPlaced}</div>'}
+function poolHTML(board,cls){return board.free().map(id=>{const it=board.items[id];return `<div class="itm ${it.block?'':'txt'} ${cls||''}" data-item="${id}">${itemHTML(it)}</div>`}).join('')||`<div style="color:#8a93c9;font-weight:700;font-size:15px;padding:6px">${U().allPlaced}</div>`}
 function slotFill(board,slot){const id=board.placed[slot];if(!id)return'';const it=board.items[id];return `<div class="itm ${it.block?'':'txt'}" data-item="${id}" data-from="${slot}">${itemHTML(it)}</div>`}
 </script>
 
@@ -2070,7 +2069,7 @@ STATIONS.push({name:'Әзірлеуші жолы',color:'linear-gradient(135deg,
 });
 })(STATIONS_DATA.kk);
 
-let STATIONS=STATIONS_DATA[LANG];
+STATIONS=STATIONS_DATA[LANG];
 
 function setLang(l){
  if(l!=='kk'&&l!=='ru')return;
