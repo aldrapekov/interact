@@ -1,1201 +1,478 @@
 <!DOCTYPE html>
 <html lang="kk">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Цифрлық кескіндер — 5-сынып</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@400;600;800&family=Press+Start+2P&display=swap">
+<title>Кегельринг — қайталау ойыны | 4-сынып</title>
 <style>
-/* VOICE: 5-сынып оқушысына көңілді, түсінікті, бірақ мазмұны жағынан дәл
-   IDEA: баспаханалық басып шығару + экран: CMYK белгілері және RGB пиксельдері
-   PICTURE: жүрек — сол жағы пиксельдерден, оң жағы векторлық; ойында — R, G, B жолақтары бар 3D-трасса
-   COLOUR and TYPE: көгілдір C — негізгі өріс, қызыл-күлгін M — акцент, сары Y — қолдау; Unbounded + Nunito, ойын сандары үшін Press Start 2P
-   LAYOUT: жолақ-тақырып, айналдырылатын қойындылар, интерактивті блоктары бар бір бағанды теория, карточкалы тесттер, толық енді ойын */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f16);--ink:light-dark(#13151b,#eef0f6);--soft:light-dark(#f2f4f8,#171a24);--line:light-dark(#dde1ea,#2a2e3c);--mute:light-dark(#555b6b,#a6acbd);--c:#00aeef;--m:#ec008c;--y:#ffe100;--r:#ff3b4e;--g:#1fc96b;--b:#2f6bff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.12;text-wrap:balance;margin:0}
-.band{padding:clamp(22px,4vw,64px) max(5vw,14px)}
-.wrap{max-width:1240px;margin:0 auto}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--m);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){body{font-size:16px}}
+:root{--ink:#1d2340;--muted:#6b7394;--ok:#22c55e;--bad:#ef4444;--accent:#ffb703;--blue:#3b82f6;--violet:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(circle at 15% 10%,#2e4ba3 0,#14245a 45%,#0a1230 100%);color:#fff;overflow:hidden;user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.screen.active{display:flex;animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;border-radius:16px;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(180deg,#ffc94a,#ff9800);box-shadow:0 6px 0 #c76a00,0 10px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c76a00,0 4px 10px rgba(0,0,0,.3)}
+.btn.blue{background:linear-gradient(180deg,#60a5fa,#2563eb);box-shadow:0 6px 0 #1e40af,0 10px 24px rgba(0,0,0,.3)}
+.btn.green{background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 6px 0 #166534,0 10px 24px rgba(0,0,0,.3)}
+.btn.ghost{background:rgba(255,255,255,.12);box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+.btn.small{font-size:16px;padding:10px 18px}
+.mark{position:fixed;right:16px;bottom:10px;font-size:14px;opacity:.75;font-weight:600;letter-spacing:.3px;z-index:50;pointer-events:none}
+#soundBtn{position:fixed;top:14px;right:14px;z-index:60;width:50px;height:50px;border-radius:50%;font-size:24px;background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.3)}
+#soundBtn:hover{background:rgba(255,255,255,.25)}
+
+/* START */
+#start{flex-direction:row;gap:50px;flex-wrap:wrap}
+.demo-wrap{position:relative;width:min(400px,42vw);height:min(400px,42vw);min-width:260px;min-height:260px}
+.demo-wrap canvas,.arena canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.start-box{max-width:520px}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);font-size:15px;font-weight:600;margin-bottom:14px}
+h1.title{font-size:clamp(40px,5.6vw,72px);line-height:1.05;font-weight:900;letter-spacing:1px;white-space:nowrap;background:linear-gradient(90deg,#ffd166,#ff8fab,#8ecae6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25));margin-bottom:12px}
+.start-box p{font-size:19px;line-height:1.45;opacity:.92;margin-bottom:22px}
+.name-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.name-row input{flex:1;min-width:220px;padding:15px 18px;border-radius:14px;border:3px solid transparent;font-size:19px;font-family:inherit;outline:none;color:var(--ink)}
+.name-row input:focus{border-color:#ffc94a}
+.hint{margin-top:14px;font-size:15px;opacity:.7}
+
+/* MENU */
+#menu h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px;text-align:center}
+#menu .sub{opacity:.8;margin-bottom:26px;font-size:18px;text-align:center}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(200px,250px));gap:20px}
+@media(max-width:1100px){.levels{grid-template-columns:repeat(2,minmax(200px,280px))}}
+.lvl{display:flex;flex-direction:column;align-items:center;position:relative;background:#fff;color:var(--ink);border-radius:24px;padding:22px 18px 18px;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 30px rgba(0,0,0,.25);animation:pop .5s backwards}
+.lvl:hover{transform:translateY(-6px) rotate(-1deg)}
+.lvl .num{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.lvl svg{width:92px;height:92px;margin:6px 0 8px}
+.lvl h3{font-size:21px;margin-bottom:6px}
+.lvl p{font-size:14px;color:var(--muted);min-height:38px}
+.lvl .stars{margin-top:auto!important;font-size:26px;letter-spacing:3px;margin-top:8px;color:#d6dae6}
+.lvl .stars .on{color:#ffb703;text-shadow:0 2px 0 #c76a00}
+.lvl .score{font-size:14px;font-weight:700;color:var(--muted);margin-top:2px;min-height:18px}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+.menu-bottom{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+.total-pill{background:rgba(255,255,255,.12);padding:12px 20px;border-radius:14px;font-size:17px;font-weight:600}
+
+/* GAME */
+#game{justify-content:flex-start;padding:14px 18px 30px}
+.topbar{width:100%;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding-right:60px}
+.topbar .lt{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+.chip{background:rgba(255,255,255,.13);padding:8px 14px;border-radius:12px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dots{display:flex;gap:6px}
+.dots span{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);transition:.3s}
+.dots span.ok{background:var(--ok);border-color:#bbf7d0;transform:scale(1.1)}
+.dots span.bad{background:var(--bad);border-color:#fecaca}
+.dots span.cur{border-color:#ffc94a;box-shadow:0 0 0 3px rgba(255,201,74,.35)}
+.spacer{flex:1}
+.sensor{font-size:15px}
+.sensor b{min-width:118px;display:inline-block}
+.sensor .lamp{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.6)}
+.main{flex:1;width:100%;display:flex;gap:18px;min-height:0}
+.arena{flex:1;position:relative;min-width:0;min-height:0}
+.panel{width:min(460px,42%);background:#fff;color:var(--ink);border-radius:24px;padding:24px;display:flex;flex-direction:column;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+@media(max-width:900px){.main{flex-direction:column}.arena{flex:none;height:46vh}.panel{width:100%;flex:1}}
+.searching{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;color:var(--muted);font-size:20px;font-weight:600}
+.radar{width:110px;height:110px;border-radius:50%;position:relative;background:radial-gradient(circle,#e0f2fe 0,#bae6fd 60%,#7dd3fc 100%);overflow:hidden;border:4px solid #0ea5e9}
+.radar::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(14,165,233,.85),transparent 30%);animation:spin 1.2s linear infinite;border-radius:50%}
+.radar::before{content:"";position:absolute;inset:30%;border:2px solid rgba(14,165,233,.5);border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qnum{display:inline-block;align-self:flex-start;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:15px;margin-bottom:14px}
+.qtext{font-size:23px;font-weight:700;line-height:1.3;margin-bottom:18px;animation:fadeIn .4s}
+.qtext .tfl{display:block;font-size:15px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 16px;border-radius:16px;background:#f1f4fb;color:var(--ink);font-size:18px;font-weight:600;border:3px solid #e1e6f2;transition:transform .12s,background .2s,border-color .2s;animation:pop .35s backwards}
+.opt:hover:not(:disabled){transform:translateX(4px);border-color:#93c5fd;background:#e8f0ff}
+.opt .let{flex:none;width:36px;height:36px;border-radius:11px;background:#fff;border:2px solid #cfd6e6;display:flex;align-items:center;justify-content:center;font-weight:800;color:#4b5578}
+.opt.ok{background:#dcfce7;border-color:var(--ok);animation:okPulse .5s}
+.opt.ok .let{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:#fee2e2;border-color:var(--bad);animation:shake .45s}
+.opt.bad .let{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.opts.tf{flex-direction:row}
+.opts.tf .opt{flex:1;justify-content:center;font-size:21px;padding:18px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes okPulse{50%{transform:scale(1.03)}}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;font-size:17px;line-height:1.4;animation:fadeIn .35s}
+.feedback.ok{background:#ecfdf5;border-left:6px solid var(--ok)}
+.feedback.bad{background:#fff1f2;border-left:6px solid var(--bad)}
+.feedback b{display:block;font-size:19px;margin-bottom:4px}
+.next-row{margin-top:14px;display:flex;justify-content:flex-end}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(6,12,35,.72);display:none;align-items:center;justify-content:center;z-index:40;backdrop-filter:blur(4px)}
+.overlay.show{display:flex;animation:fadeIn .3s}
+.modal{background:#fff;color:var(--ink);border-radius:28px;padding:30px 34px;max-width:560px;width:92%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .45s}
+.modal h2{font-size:34px;margin-bottom:6px}
+.bigstars{font-size:64px;letter-spacing:8px;margin:6px 0 10px;color:#d6dae6}
+.bigstars span{display:inline-block}
+.bigstars span.on{color:#ffb703;text-shadow:0 4px 0 #c76a00;animation:starPop .5s backwards}
+@keyframes starPop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.mstats{display:flex;justify-content:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.mstats div{background:#f1f4fb;border-radius:14px;padding:10px 16px;font-size:16px;color:var(--muted);font-weight:600}
+.mstats div b{display:block;font-size:26px;color:var(--ink)}
+.fact{background:#fff7e0;border:2px dashed #ffc94a;border-radius:16px;padding:12px 16px;text-align:left;font-size:16px;line-height:1.4;margin-bottom:20px}
+.fact b{color:#c76a00}
+.mbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* RESULTS */
+#results .card{background:#fff;color:var(--ink);border-radius:28px;padding:28px 34px;width:min(820px,96%);box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;gap:30px;align-items:center;flex-wrap:wrap;justify-content:center;animation:pop .5s}
+.ringpct{position:relative;width:210px;height:210px;flex:none}
+.ringpct svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringpct .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringpct .val b{font-size:54px;line-height:1}
+.ringpct .val span{font-size:16px;color:var(--muted);font-weight:600}
+.res-info{flex:1;min-width:300px}
+.res-info h2{font-size:30px;margin-bottom:4px}
+.res-info .who{color:var(--muted);font-size:16px;margin-bottom:14px}
+.res-info .msg{font-size:20px;font-weight:700;margin-bottom:14px}
+table.rt{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:6px}
+table.rt th{text-align:left;color:var(--muted);font-size:14px;padding:6px 8px;border-bottom:2px solid #e5e9f2}
+table.rt td{padding:8px;border-bottom:1px solid #eef1f7;font-weight:600}
+table.rt td.st{color:#ffb703;letter-spacing:2px}
+table.rt tr.total td{font-size:18px;border-bottom:none;padding-top:12px}
+.warn{font-size:14px;color:#c2410c;font-weight:600;margin-top:6px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 </style>
 </head>
 <body>
 
-<style>
-.top{background:var(--c);color:#06121a;padding-bottom:0}
-.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
-.kicker{font-weight:800;font-size:15px;opacity:.85}
-.top h1{font-size:clamp(26px,5vw,52px);margin:10px 0 14px}
-.top p{margin:0;max-width:34em}
-.author{display:inline-block;margin-top:14px;background:#06121a;color:#fff;padding:4px 12px;border-radius:99px;font-weight:800;font-size:14px}
-.hero{width:100%;height:auto;display:block}
-.tabs{display:flex;gap:6px;margin-top:24px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;text-decoration:none;color:#06121a;font-weight:800;padding:12px 18px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.35);min-height:44px;white-space:nowrap}
-.tabs a.on{background:var(--bg);color:var(--ink)}
-.tabs a.hot{background:#06121a;color:#fff}.tabs a.hot.on{background:var(--bg);color:var(--ink)}
-.tabs a.game{background:var(--m);color:#fff}.tabs a.game.on{background:var(--bg);color:var(--m)}
-@media(max-width:760px){.top .wrap{grid-template-columns:1fr;gap:16px}.hero{max-width:380px}.lg{display:none}.tabs a{padding:11px 14px}}
-@media(max-width:520px){.hero{display:none}.top p{font-size:15px}}
-</style>
-<header class="top band">
-  <div class="wrap">
-    <div>
-      <div class="kicker">5-сынып · Информатика және жасанды интеллект · 2-тоқсан · 9–15-сабақтар</div>
-      <h1>2-бөлім. Цифрлық кескіндер</h1>
-      <p>Үш тақырып бойынша теорияны қайтала, барлығын интерактивті блоктарда өз қолыңмен байқап көр, әр тақырып бойынша тест тапсыр — содан соң 3D-жарысқа алға!</p>
-      <span class="author">@informatika_school</span>
+<button id="soundBtn" title="Дыбыс">🔊</button>
+<canvas id="fx"></canvas>
+<div class="mark">@informatika_school</div>
+
+<!-- START -->
+<section id="start" class="screen active">
+  <div class="demo-wrap"><canvas id="demoCv"></canvas></div>
+  <div class="start-box">
+    <span class="tag">🤖 Робототехника · 4-сынып</span>
+    <h1 class="title">КЕГЕЛЬРИНГ</h1>
+    <p>Сұрақтарға жауап бер — сонда сенің роботың кегльдерді рингтен итеріп шығарады! Төрт деңгей: <b>түс датчигі</b>, <b>ультрадыбыс датчигі</b>, <b>лабиринттен шығу</b> және <b>кегельринг</b>.</p>
+    <div class="name-row">
+      <input id="nameInp" maxlength="40" placeholder="Аты-жөніңді жаз">
+      <button class="btn" id="startBtn">Ойнау ▶</button>
     </div>
-    <svg class="hero" viewBox="0 0 420 240" role="img" aria-label="Жүрек: сол жағы пиксельдерден, оң жағы — тегіс векторлық">
-      <defs><clipPath id="lh"><rect x="0" y="0" width="210" height="240"/></clipPath><clipPath id="rh"><rect x="210" y="0" width="210" height="240"/></clipPath></defs>
-      <rect x="18" y="14" width="384" height="212" rx="18" fill="#fff"/>
-      <g clip-path="url(#lh)" id="pxheart"></g>
-      <g clip-path="url(#rh)">
-        <path d="M210 205 C150 160 110 128 110 88 C110 58 133 38 160 38 C184 38 200 52 210 70 C220 52 236 38 260 38 C287 38 310 58 310 88 C310 128 270 160 210 205Z" fill="#ec008c" stroke="#06121a" stroke-width="4"/>
-        <g stroke="#2f6bff" stroke-width="2" fill="#fff"><line x1="310" y1="88" x2="310" y2="128"/><line x1="260" y1="38" x2="287" y2="38"/><circle cx="310" cy="128" r="5"/><circle cx="287" cy="38" r="5"/><rect x="305" y="83" width="10" height="10"/><rect x="255" y="33" width="10" height="10"/><rect x="205" y="200" width="10" height="10"/><rect x="205" y="65" width="10" height="10"/></g>
-      </g>
-      <line x1="210" y1="22" x2="210" y2="218" stroke="#06121a" stroke-width="2" stroke-dasharray="6 6"/>
-      <text x="40" y="214" font-family="Unbounded" font-size="15" font-weight="800" fill="#06121a">РАСТР</text>
-      <text x="306" y="214" font-family="Unbounded" font-size="15" font-weight="800" fill="#06121a">ВЕКТОР</text>
-    </svg>
+    <div class="hint">Дұрыс жауап — кегля шеңберден ұшып кетеді. Қате — кегля рингте қалады.</div>
   </div>
-  <div class="wrap">
-    <nav class="tabs" id="tabs" aria-label="Бөлімдер">
-      <a href="#teoriya-1" data-v="teoriya-1"><span class="lg">Теория · </span>1-тақырып</a>
-      <a href="#teoriya-2" data-v="teoriya-2"><span class="lg">Теория · </span>2-тақырып</a>
-      <a href="#teoriya-3" data-v="teoriya-3"><span class="lg">Теория · </span>3-тақырып</a>
-      <a href="#test" data-v="test" class="hot">Білімді тексеру</a>
-      <a href="#igra" data-v="igra" class="game">Ойын</a>
-    </nav>
-  </div>
-</header>
-
-<style>
-.view{display:none}.view.on{display:block}
-.theory .wrap{max-width:900px}
-.goal{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;background:var(--soft);border-left:6px solid var(--m);border-radius:14px;padding:16px 20px;margin:18px 0 8px}
-.goal b{font-family:Unbounded;font-size:14px;color:var(--mute);font-weight:600}
-.goal .code{font-family:Unbounded;font-weight:800;color:var(--m)}
-.theory h2{font-size:clamp(24px,3.6vw,38px);margin-top:6px}
-.theory h3{font-size:clamp(19px,2.4vw,22px);margin:38px 0 10px;display:flex;gap:12px;align-items:center}
-.theory h3 .n{flex:none;width:34px;height:34px;border-radius:8px;background:var(--y);color:#13151b;display:grid;place-items:center;font-size:15px}
-.theory p,.theory li{max-width:68ch}
-.def{background:light-dark(#e6f7fd,#0c2733);border-radius:14px;padding:14px 18px;margin:12px 0}
-.def strong{color:light-dark(#00739f,#5fd3ff)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:14px 0}
-.card{border:2px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg)}
-.card h4{margin:0 0 6px;font-family:Unbounded;font-size:17px}
-.card ul{margin:6px 0 0;padding-left:20px}
-.plus{color:var(--g);font-weight:800}.minus{color:var(--r);font-weight:800}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:16px}
-th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
-th{font-family:Unbounded;font-size:13px;font-weight:600;color:var(--mute)}
-.tip{border:2px dashed var(--m);border-radius:14px;padding:12px 16px;margin:14px 0;font-weight:600}
-.demo{background:var(--soft);border-radius:18px;padding:16px;margin:16px 0}
-.demo h4{margin:0 0 10px;font-family:Unbounded;font-size:16px}
-.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:800;font-size:14px;color:#fff}
-kbd{border:2px solid var(--line);border-bottom-width:4px;border-radius:6px;padding:0 6px;font-family:inherit;font-weight:800;font-size:14px;white-space:nowrap;background:var(--bg)}
-.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.go{display:inline-flex;align-items:center;gap:10px;background:var(--m);color:#fff;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;font-family:Unbounded;font-size:15px;min-height:48px}
-.go.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
-.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:8px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
-.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--c);color:#06121a;display:grid;place-items:center;font-weight:800}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:800;color:var(--mute)}.stack td:empty{display:none}.goal{grid-template-columns:1fr;padding:14px}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-
-<style>
-.zoom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.zbox{position:relative;height:220px;background:#fff;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
-.zbox>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.zbox canvas{image-rendering:pixelated}
-.zlab{position:absolute;left:8px!important;top:8px!important;transform:none!important;background:#13151b;color:#fff;font-size:13px;font-weight:800;padding:2px 8px;border-radius:6px;z-index:2}
-input[type=range]{width:100%;accent-color:var(--m);height:30px}
-.mix{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
-.sl{display:grid;grid-template-columns:2.2em 1fr 3.4em;gap:8px;align-items:center;font-weight:800}
-.sl output{text-align:right;font-variant-numeric:tabular-nums}
-.sw{height:150px;border-radius:16px;border:2px solid var(--line)}
-.swt{font-weight:800;text-align:center;margin-top:6px;font-size:14px}
-.circles{width:100%;max-width:240px;height:auto;display:block;margin:8px auto 0}
-@media(max-width:520px){.mix{grid-template-columns:1fr}.sw{height:90px}.zbox{height:170px}}
-</style>
-<main>
-<section class="view theory band" id="v-teoriya-1">
- <div class="wrap">
-  <div class="kicker" style="color:var(--mute)">9–10-сабақтар · 2 сағат</div>
-  <h2>1-тақырып. Компьютерлік графика және оның түрлері</h2>
-  <div class="goal"><b>Мақсаты</b><div><span class="code">5.2.2.1</span> — растрлық және векторлық графиканы салыстыру және міндетке байланысты (баспаға шығару немесе құрылғы дисплейіне шығару) түстік модельді (RGB немесе CMYK) таңдау.</div>
-  <b>Білетінің</b><div>пиксель мен вектор деген не, растрдың вектордан айырмашылығы қандай, компьютер түсті қалай сипаттайды және экран мен принтер неге әртүрлі түс тілінде «сөйлейді».</div></div>
-
-  <h3><span class="n">1</span>Компьютерлік графика дегеніміз не?</h3>
-  <div class="def"><strong>Компьютерлік графика</strong> — компьютердің көмегімен кескіндерді құру, өңдеу және сақтау.</div>
-  <p>Компьютерлік графика бізді барлық жерде қоршап тұр: сайттардағы суреттер, телефондағы фотосуреттер, мультфильмдер мен компьютерлік ойындар, жарнамалық плакаттар, қосымшалардың белгішелері, сызбалар мен карталар. Осы кескіндердің барлығын компьютер сандар түрінде сақтайды. Суретті сандармен сипаттаудың екі негізгі тәсілі бар — сондықтан графиканың екі басты түрін ажыратады: <b>растрлық</b> және <b>векторлық</b>.</p>
-  <p>Дүниетаным үшін: сонымен қатар <b>үшөлшемді (3D) графика</b> — ойындар мен мультфильмдердегі көлемді модельдер, және <b>фракталдық графика</b> — бөлігі бүтінге ұқсайтын (қар ұшқыны немесе қырыққұлақ жапырағы сияқты) формулалар бойынша құрылатын өрнектер бар.</p>
-
-  <h3><span class="n">2</span>Растрлық графика</h3>
-  <div class="def"><strong>Растрлық кескін</strong> дәптердің торкөздері сияқты қатар-қатар орналасқан көптеген кішкентай нүкте-шаршылардан — <strong>пиксельдерден</strong> тұрады. Әр пиксельдің тек бір ғана түсі болады.</div>
-  <p>«Пиксель» (pixel) сөзі ағылшынның <i>picture element</i> — «сурет элементі» сөзінен шыққан. Компьютер <b>әрбір</b> пиксельдің түсін есте сақтайды. Пиксельдер неғұрлым көп болса, сурет соғұрлым анық болады.</p>
-  <p><b>Ажыратымдылық (кеңейтім)</b> — кескіннің ені мен биіктігі бойынша пиксельдер саны. Мысалы, 1920 × 1080 пиксельді суретте ені бойынша 1920 нүкте, биіктігі бойынша 1080 нүкте, барлығы 2 073 600 пиксель бар.</p>
-  <div class="two">
-   <div class="card"><h4>Артықшылықтары</h4><ul><li><span class="plus">+</span> түстері бірқалыпты ауысатын, көлеңкелері мен жарқылы бар фотосуреттер мен картиналарды жақсы береді</li><li><span class="plus">+</span> фотоаппарат, телефон камерасы және сканер осылай жұмыс істейді</li></ul></div>
-   <div class="card"><h4>Кемшіліктері</h4><ul><li><span class="minus">−</span> үлкейткен кезде «баспалдақтар» пайда болады — шаршы-пиксельдер көрініп қалады (пикселизация)</li><li><span class="minus">−</span> файл өлшемі үлкен болады</li><li><span class="minus">−</span> бір бөлшекті өзгерту қиын — ол да пиксельдерден тұрады</li></ul></div>
-  </div>
-  <p><b>Растрлық файл пішімдері:</b> BMP, JPEG (JPG), PNG, GIF.<br><b>Растрлық редакторлар:</b> Paint, Paint.NET, GIMP, Krita, Adobe Photoshop.</p>
-
-  <h3><span class="n">3</span>Векторлық графика</h3>
-  <div class="def"><strong>Векторлық кескін</strong> геометриялық объектілерден — сызықтар, қисықтар, тіктөртбұрыштар, эллипстер, көпбұрыштардан тұрады. Компьютер нүктелерді емес, <strong>әр объектінің сипаттамасын</strong> сақтайды: координаттарын, өлшемін, жиегінің қалыңдығы мен түсін, құю түсін.</div>
-  <p>Мысалы, шеңбер үшін компьютер: «орталығы осында, радиусы мынадай, жиегі көк, қалыңдығы 3, іші сары түспен боялған» деп есте сақтайды. Үлкейткен кезде ол осы сипаттама (формулалар) бойынша фигураны қайта есептейді, сондықтан кез келген өлшемде шеттері тегіс болып қалады.</p>
-  <div class="two">
-   <div class="card"><h4>Артықшылықтары</h4><ul><li><span class="plus">+</span> сапасын жоғалтпай масштабтау — кішкентай белгішеден үлкен баннерге дейін</li><li><span class="plus">+</span> файл өлшемі кішкентай</li><li><span class="plus">+</span> әр объектіні бөлек ерекшелеп, жылжытуға, қайта бояуға болады</li></ul></div>
-   <div class="card"><h4>Кемшіліктері</h4><ul><li><span class="minus">−</span> фотосуретті және түстердің бірқалыпты ауысуын беру қиын</li><li><span class="minus">−</span> суреттер «салынған», қарапайымдалған болып көрінеді</li></ul></div>
-  </div>
-  <p><b>Векторлық файл пішімдері:</b> SVG, CDR, AI, EPS.<br><b>Векторлық редакторлар:</b> Inkscape, CorelDRAW, Adobe Illustrator.</p>
-
-  <div class="demo">
-   <h4>Байқап көр: екі суретті де үлкейт</h4>
-   <div class="zoom">
-    <div class="zbox"><span class="zlab">Растр 24×24 пиксель</span><canvas id="zr" width="24" height="24"></canvas></div>
-    <div class="zbox"><span class="zlab">Вектор</span><svg id="zv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffe100" stroke="#2f6bff" stroke-width="2"/><path d="M8 14 Q12 18 16 14" fill="none" stroke="#13151b" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></svg></div>
-   </div>
-   <label class="sl" style="grid-template-columns:auto 1fr 3em;margin-top:10px">Масштаб <input type="range" id="zs" min="2" max="16" value="4" step="0.5"><output id="zo">×4</output></label>
-   <p style="margin:6px 0 0">Растрлық смайлик үлкейткенде шаршылардан тұратын «баспалдаққа» айналады, ал векторлық смайлик тегіс күйінде қалады.</p>
-  </div>
-
-  <h3><span class="n">4</span>Растр мен векторды салыстырайық</h3>
-  <table class="stack">
-   <thead><tr><th>Белгісі</th><th>Растрлық</th><th>Векторлық</th></tr></thead>
-   <tbody>
-    <tr><td>Неден тұрады</td><td>пиксельдерден</td><td>геометриялық объектілерден</td></tr>
-    <tr><td>Компьютер не сақтайды</td><td>әр пиксельдің түсін</td><td>фигуралардың сипаттамасын (координаттар, түстер, қалыңдық)</td></tr>
-    <tr><td>Үлкейткен кезде</td><td>сапасы нашарлайды, пиксельдер көрінеді</td><td>сапасы өзгермейді</td></tr>
-    <tr><td>Файл өлшемі</td><td>әдетте үлкен</td><td>әдетте кішкентай</td></tr>
-    <tr><td>Не үшін ең қолайлы</td><td>фотосуреттер, картиналар, күрделі суреттер</td><td>логотиптер, белгішелер, сызбалар, қаріптер</td></tr>
-    <tr><td>Пішімдері</td><td>BMP, JPEG, PNG, GIF</td><td>SVG, CDR, AI, EPS</td></tr>
-    <tr><td>Редакторлар</td><td>Paint, Paint.NET, GIMP, Photoshop</td><td>Inkscape, CorelDRAW, Illustrator</td></tr>
-   </tbody>
-  </table>
-
-  <h3><span class="n">5</span>Түстік модельдер</h3>
-  <div class="def"><strong>Түстік модель</strong> — бірнеше негізгі түстерді араластыра отырып, кез келген түсті бірнеше санның көмегімен сипаттау тәсілі.</div>
-  <p><span class="chip" style="background:#e11d2e">R</span> <span class="chip" style="background:#16a34a">G</span> <span class="chip" style="background:#2f6bff">B</span> &nbsp;<b>RGB</b> — Red (қызыл), Green (жасыл), Blue (көк). Бұл — <b>жарық</b> моделі. Экран үш түсті өте ұсақ жарқырайтын нүктелерден тұрады. Түстер жарық сәулелерін <b>қосу</b> арқылы алынады, сондықтан модельді <b>аддитивті</b> («қосу» сөзінен) деп атайды. Әр түстің жарықтығы <b>0</b>-ден <b>255</b>-ке дейінгі санмен беріледі.</p>
-  <ul>
-   <li>үшеуі де 255 болса → <b>ақ</b>; үшеуі де 0 болса → <b>қара</b> (жарық сөндірулі);</li>
-   <li>қызыл + жасыл → сары; жасыл + көк → көгілдір; қызыл + көк → қызыл-күлгін;</li>
-   <li>256 × 256 × 256 = <b>16 777 216</b> реңк.</li>
-  </ul>
-  <p><b>RGB қайда қолданылады:</b> мониторлар, телефондар, планшеттер, теледидарлар, проекторлар — <b>жарқырайтын</b> құрылғылардың бәрінде: сайт суреттері, презентациялар, ойындар, телефон тұсқағаздары.</p>
-  <div class="demo">
-   <h4>Жарықты араластыр (RGB)</h4>
-   <div class="mix">
-    <div>
-     <label class="sl" style="color:#e11d2e">R <input type="range" id="r" min="0" max="255" value="255"><output id="ro">255</output></label>
-     <label class="sl" style="color:#16a34a">G <input type="range" id="g" min="0" max="255" value="200"><output id="go">200</output></label>
-     <label class="sl" style="color:#2f6bff">B <input type="range" id="b" min="0" max="255" value="0"><output id="bo">0</output></label>
-    </div>
-    <div><div class="sw" id="rgbsw"></div><div class="swt" id="rgbt"></div></div>
-   </div>
-   <svg class="circles" viewBox="0 0 200 180" aria-label="RGB сәулелерінің қосылуы"><rect width="200" height="180" rx="14" fill="#000"/><g style="isolation:isolate"><circle cx="78" cy="70" r="50" fill="#f00" style="mix-blend-mode:screen"/><circle cx="122" cy="70" r="50" fill="#0f0" style="mix-blend-mode:screen"/><circle cx="100" cy="110" r="50" fill="#00f" style="mix-blend-mode:screen"/></g></svg>
-  </div>
-
-  <p><span class="chip" style="background:#00aeef">C</span> <span class="chip" style="background:#ec008c">M</span> <span class="chip" style="background:#e0c400;color:#13151b">Y</span> <span class="chip" style="background:#13151b">K</span> &nbsp;<b>CMYK</b> — Cyan (көгілдір), Magenta (қызыл-күлгін), Yellow (сары), Key (қара). Бұл — <b>бояулар</b> моделі. Қағаздағы бояу жарықтың бір бөлігін жұтып, қалғанын шағылыстырады: бояу неғұрлым көп болса, соғұрлым күңгірт болады. Түстер <b>азайту</b> арқылы алынады, сондықтан модельді <b>субтрактивті</b> деп атайды. Әр бояудың мөлшері пайызбен беріледі — <b>0%</b>-дан <b>100%</b>-ға дейін.</p>
-  <ul>
-   <li>барлық бояулар 0% болса → ақ қағаз;</li>
-   <li>көгілдір + қызыл-күлгін + сары қара түс беруі керек еді, бірақ іс жүзінде қоңырқай түс шығады — сондықтан бөлек қара бояу <b>K</b> қосылды;</li>
-   <li>көгілдір + сары → жасыл; қызыл-күлгін + сары → қызыл; көгілдір + қызыл-күлгін → көк.</li>
-  </ul>
-  <p><b>CMYK қайда қолданылады:</b> принтерлер мен баспаханалар — <b>басып шығарылатын</b> өнімдердің бәрінде: кітаптар, журналдар, плакаттар, парақшалар, визиткалар, қаптамалар.</p>
-  <div class="demo">
-   <h4>Бояуларды араластыр (CMYK)</h4>
-   <div class="mix">
-    <div>
-     <label class="sl" style="color:#0098d1">C <input type="range" id="c" min="0" max="100" value="0"><output id="co">0%</output></label>
-     <label class="sl" style="color:#ec008c">M <input type="range" id="m" min="0" max="100" value="60"><output id="mo">60%</output></label>
-     <label class="sl" style="color:#b39b00">Y <input type="range" id="y" min="0" max="100" value="90"><output id="yo">90%</output></label>
-     <label class="sl">K <input type="range" id="k" min="0" max="100" value="0"><output id="ko">0%</output></label>
-    </div>
-    <div><div class="sw" id="cmyksw"></div><div class="swt" id="cmykt"></div></div>
-   </div>
-   <svg class="circles" viewBox="0 0 200 180" aria-label="CMY бояуларының араласуы"><rect width="200" height="180" rx="14" fill="#fff" stroke="#ccc"/><g style="isolation:isolate"><circle cx="78" cy="70" r="50" fill="#00aeef" style="mix-blend-mode:multiply"/><circle cx="122" cy="70" r="50" fill="#ec008c" style="mix-blend-mode:multiply"/><circle cx="100" cy="110" r="50" fill="#ffe100" style="mix-blend-mode:multiply"/></g></svg>
-  </div>
-
-  <h3><span class="n">6</span>Түстік модельді қалай таңдау керек?</h3>
-  <div class="tip">Есте сақтау ережесі: <b>жарқыраса — RGB, басылып шығарылса — CMYK</b>.</div>
-  <table class="stack">
-   <thead><tr><th>Міндет</th><th>Қайда шығарамыз</th><th>Модель</th></tr></thead>
-   <tbody>
-    <tr><td>Телефонға арналған тұсқағаз</td><td>дисплей</td><td><b>RGB</b></td></tr>
-    <tr><td>Презентация слайдтары</td><td>экран, проектор</td><td><b>RGB</b></td></tr>
-    <tr><td>Сайтқа немесе ойынға арналған сурет</td><td>монитор</td><td><b>RGB</b></td></tr>
-    <tr><td>Мектеп мерекесіне арналған плакат</td><td>баспа</td><td><b>CMYK</b></td></tr>
-    <tr><td>Баспаханаға жіберілетін визитка немесе ашықхат</td><td>баспа</td><td><b>CMYK</b></td></tr>
-    <tr><td>Журнал мұқабасы</td><td>баспа</td><td><b>CMYK</b></td></tr>
-   </tbody>
-  </table>
-  <p>Егер RGB моделінде жасалған суретті CMYK-ке аудармай баспаға жіберсе, экрандағы жарқын түстер (әсіресе ашық жасыл және көк түстер) қағазда солғын болып шығады — себебі бояулар жарқырай алмайды.</p>
-  <div class="next"><a class="go" href="#test-1">1-тақырып бойынша тест</a><a class="go alt" href="#teoriya-2">Келесі: 2-тақырып →</a></div>
- </div>
 </section>
 
-<style>
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
-.tool{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:12px}
-.tool svg{width:54px;height:54px;background:var(--soft);border-radius:10px;padding:8px}
-.tool b{display:block;font-family:Unbounded;font-size:14px;margin-bottom:2px}
-.tool span{font-size:15px}
-.editor{display:grid;gap:10px}
-.ebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ebar button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:4px 10px;font-weight:800;font-size:14px}
-.ebar button svg{width:26px;height:26px}
-.ebar button.on{border-color:var(--m);background:light-dark(#fde6f3,#3a1029)}
-.ebar label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px;min-height:44px}
-.ebar input[type=color]{width:44px;height:36px;border:2px solid var(--line);border-radius:8px;padding:0;background:none}
-.ebar input[type=text],.ebar select{font:inherit;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px}
-.ebar input[type=text]{width:150px}
-.sep{width:2px;height:30px;background:var(--line)}
-.pcv{width:100%;height:auto;background:#fff;border-radius:12px;border:2px solid var(--line);touch-action:none;cursor:crosshair;display:block}
-.hint{font-size:15px;color:var(--mute);margin:0}
-@media(max-width:600px){.sep{display:none}.ebar input[type=text]{width:120px}}
-</style>
-<section class="view theory band" id="v-teoriya-2">
- <div class="wrap">
-  <div class="kicker" style="color:var(--mute)">11–13-сабақтар · 3 сағат · Paint.NET</div>
-  <h2>2-тақырып. Растрлық кескінді құру</h2>
-  <div class="goal"><b>Мақсаты</b><div><span class="code">5.2.2.3</span> — объектілер мен контурды бояуды (құюды) орындай отырып, мәтін мен геометриялық фигураларды (тіктөртбұрыш, дөңгеленген тіктөртбұрыш, сызық, эллипс, көпбұрыш, еркін фигуралар) пайдаланып растрлық кескін құру.</div>
-  <b>Үйренетінің</b><div>Paint.NET бағдарламасында фигуралар салу, контур мен құюды баптау, жазулар қосу және фигуралардан тұтас сурет құрастыру.</div></div>
-
-  <h3><span class="n">1</span>Paint.NET растрлық редакторы</h3>
-  <div class="def"><strong>Графикалық редактор</strong> — кескіндерді құруға және өзгертуге арналған бағдарлама. <strong>Paint.NET</strong> — тегін <strong>растрлық</strong> редактор: онда салған суреттеріміздің бәрі соңында пиксельдерге айналады.</div>
-  <p>Paint.NET терезесінің негізгі бөліктері:</p>
-  <ul>
-   <li><b>Кенеп (полотно)</b> — сурет салатын өріс. Оның пиксельмен берілген өлшемі терезенің төменгі жағында көрінеді. Өлшемін өзгерту: <b>Кескін → Кенеп өлшемі</b> (<kbd>Ctrl+Shift+R</kbd>) мәзірі.</li>
-   <li><b>Құралдар тақтасы</b> — сол жақта: ерекшелеу, жылжыту, қылқалам, қарындаш, өшіргіш, құю, мәтін, сызық/қисық, фигуралар және т.б.</li>
-   <li><b>Құрал баптаулары тақтасы</b> — жоғарыда, мәзірдің астында. Мұнда қылқалам ені, фигура стилі, қаріп және т.б. таңдалады. Әр құралдың өз баптауы бар.</li>
-   <li><b>Палитра</b> — түстер терезесі. Онда екі шаршы бар: <b>негізгі түс</b> (жоғарғы) және <b>қосымша түс</b> (төменгі). Палитрадағы түсті сол жақ батырмамен шерту негізгі түсті, оң жақ батырмамен шерту қосымша түсті таңдайды.</li>
-   <li><b>«Қабаттар» және «Журнал» терезелері</b> — оң жақта. «Журналда» барлық әрекеттер көрінеді, оларды болдырмауға болады (<kbd>Ctrl+Z</kbd>).</li>
-  </ul>
-
-  <h3><span class="n">2</span>Геометриялық фигуралар</h3>
-  <p>Paint.NET-те тіктөртбұрыш, дөңгеленген тіктөртбұрыш, эллипс және көпбұрыштарды <b>«Фигуралар»</b> құралы салады: оны таңда, баптаулар тақтасында фигура түрін таңда, кенепте тінтуірдің сол жақ батырмасын басып, жібермей соз. Фигураның айналасында маркер-нүктелер көрініп тұрғанда оны жылжытуға, өлшемін, түсін және стилін өзгертуге болады. <kbd>Enter</kbd> пернесін бас — фигура дайын болып, пиксельдерге айналады.</p>
-  <div class="tools">
-   <div class="tool"><svg viewBox="0 0 40 40"><line x1="6" y1="32" x2="34" y2="8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><div><b>Сызық</b><span>«Сызық/қисық» құралы. Кесіндіні соз. <kbd>Shift</kbd> пернесімен сызық түзу бұрышпен жатады.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" fill="#ffe100" stroke="currentColor" stroke-width="3"/></svg><div><b>Тіктөртбұрыш</b><span>Диагональ бойынша соз. <kbd>Shift</kbd> пернесімен шаршы шығады.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" rx="7" fill="#00aeef" stroke="currentColor" stroke-width="3"/></svg><div><b>Дөңгеленген тіктөртбұрыш</b><span>Бұрыштары дөңгеленген тіктөртбұрыш — батырмалар, тақтайшалар, терезелер үшін.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="15" ry="11" fill="#ec008c" stroke="currentColor" stroke-width="3"/></svg><div><b>Эллипс (сопақша)</b><span><kbd>Shift</kbd> пернесімен тегіс шеңбер салынады.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><path d="M20 4 L35 15 L29 34 L11 34 L5 15Z" fill="#1fc96b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><div><b>Көпбұрыш</b><span>Фигуралар тізімінде дайын түрлері бар: үшбұрыш, ромб, бесбұрыш, алтыбұрыш, жұлдыздар, көрсеткілер, жүрек.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><path d="M6 30 C10 6 22 36 34 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><div><b>Еркін фигуралар</b><span>Кез келген пішінді фигуралар. <b>Сызық/қисық</b>: сызық жүргізіп, майыстыру үшін ондағы нүктелерден тарт. <b>Қылқалам</b> мен <b>қарындаш</b> қолмен салады.</span></div></div>
+<!-- MENU -->
+<section id="menu" class="screen">
+  <h2>Деңгейді таңда</h2>
+  <div class="sub" id="menuHello">Барлық 4 деңгейден өтіп, өз нәтижеңді біл!</div>
+  <div class="levels" id="levels"></div>
+  <div class="menu-bottom">
+    <div class="total-pill" id="totalPill">Өтілген деңгейлер: 4-тен 0</div>
+    <button class="btn green" id="toResults">🏆 Менің нәтижем</button>
   </div>
-
-  <h3><span class="n">3</span>Контур және құю (бояу)</h3>
-  <div class="two">
-   <div class="card"><h4>Контур</h4>Фигураның шекарасы (жиегі). Контурдың қалыңдығын баптаулар тақтасындағы <b>«Қылқалам ені»</b> береді.</div>
-   <div class="card"><h4>Құю (бояу)</h4>Фигураның ішкі бөлігінің түсі. Егер құю болмаса, фигураның ішінен фон көрініп тұрады.</div>
-  </div>
-  <p>«Фигуралар» баптаулар тақтасында <b>салу стилі</b> таңдалады:</p>
-  <table class="stack">
-   <thead><tr><th>Стилі</th><th>Не шығады</th><th>Қандай түс</th></tr></thead>
-   <tbody>
-    <tr><td>Фигура контуры</td><td>тек жиегі, іші — фон</td><td>контур — негізгі түс</td></tr>
-    <tr><td>Толтырылған фигура</td><td>тек ішкі бояу, жиексіз</td><td>құю — негізгі түс</td></tr>
-    <tr><td>Контуры бар толтырылған фигура</td><td>жиегі де, ішкі бояуы да бар</td><td>контур — негізгі, құю — қосымша</td></tr>
-   </tbody>
-  </table>
-  <p><b>«Құю» құралы (шелек, <kbd>F</kbd> пернесі)</b> бір түсті <b>тұйық аймақты</b> бояйды: сол жақ батырмамен шерту — негізгі түспен, оң жақ батырмамен — қосымша түспен. Егер контурда кішкентай ғана үзік болса, бояу сыртқа «ағып» кетеді де, фонды бояп тастайды. Ондайда әрекетті болдырма (<kbd>Ctrl+Z</kbd>), контурды тұйықта да, қайта құй.</p>
-
-  <h3><span class="n">4</span>Суреттегі мәтін</h3>
-  <ol class="steps">
-   <li><b>«Мәтін»</b> құралын таңда (<kbd>T</kbd> пернесі).</li>
-   <li>Баптаулар тақтасында қаріпті, өлшемді, сызылымын (қалың, курсив, асты сызылған) және туралауды таңда.</li>
-   <li>Мәтін түсі — палитрадағы <b>негізгі түс</b>.</li>
-   <li>Кенепті шертіп, мәтінді тер. Жазуды жанындағы маркерден ұстап жылжытуға болады.</li>
-   <li>Жаңа жолға өту үшін <kbd>Enter</kbd> бас, ал аяқтау үшін — басқа құралды таңда немесе басқа жерді шерт.</li>
-  </ol>
-  <div class="tip">Маңызды: жазу өңделіп жатқанда оны түзетуге болады. Өңдеу аяқталған соң мәтін <b>пиксельдерге</b> айналады — әріптерді енді түзету мүмкін емес, тек өшіріп, қайта жазу керек. Фигуралар да дәл солай. Растрлық редактордың векторлық редактордан басты айырмашылығы осында. Кеңес: жазуларды бөлек қабатта жаса — бұл туралы 3-тақырыпта айтылады.</div>
-
-  <h3><span class="n">5</span>Фигуралардан суретті қалай құрастыруға болады?</h3>
-  <ol class="steps">
-   <li>Суретті ойластырып, оны қарапайым фигураларға бөл (үй = шаршы + үшбұрыш + тіктөртбұрыштар).</li>
-   <li>Кенеп өлшемін орнат (<kbd>Ctrl+Shift+R</kbd>).</li>
-   <li>Фонды (аспан, жер) үлкен толтырылған тіктөртбұрыштармен немесе құюмен сал.</li>
-   <li>Алдымен ірі фигураларды, содан кейін ұсақ бөлшектерді сал. Тегіс шеңберлер мен шаршылар үшін <kbd>Shift</kbd> пернесін ұстап тұр.</li>
-   <li>Әр фигура үшін стиль таңда: контур, құю немесе контуры бар құю.</li>
-   <li>«Мәтін» құралымен жазу қос.</li>
-   <li>Сақта: Файл → Басқаша сақтау → PNG немесе JPEG (немесе қабаттар керек болса, PDN).</li>
-  </ol>
-
-  <h3><span class="n">6</span>Өзің байқап көр: шағын редактор</h3>
-  <div class="demo">
-   <h4>Тапсырма: үйшік сал — шаршы қабырғалар, көпбұрышты шатыр, дөңгеленген терезе, шеңбер-күн және жазу</h4>
-   <div class="editor">
-    <div class="ebar" id="ebar">
-     <button data-t="line" aria-label="Сызық" title="Сызық"><svg viewBox="0 0 40 40"><line x1="6" y1="32" x2="34" y2="8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
-     <button data-t="rect" aria-label="Тіктөртбұрыш" title="Тіктөртбұрыш"><svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-     <button data-t="rrect" aria-label="Дөңгеленген тіктөртбұрыш" title="Дөңгеленген тіктөртбұрыш"><svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="22" rx="8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-     <button data-t="ellipse" aria-label="Эллипс" title="Эллипс"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-     <button data-t="poly" aria-label="Көпбұрыш" title="Көпбұрыш"><svg viewBox="0 0 40 40"><path d="M6 30 L12 8 L28 6 L35 22 L20 34Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button>
-     <button data-t="pen" aria-label="Қылқалам" title="Қылқалам (еркін сызық)"><svg viewBox="0 0 40 40"><path d="M6 30 C10 6 22 36 34 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
-     <button data-t="text" aria-label="Мәтін" title="Мәтін"><svg viewBox="0 0 40 40"><text x="20" y="31" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor" font-family="Nunito">T</text></svg></button>
-     <button data-t="fill" aria-label="Құю" title="Құю (шелек)"><svg viewBox="0 0 40 40"><path d="M8 18 L20 6 L33 19 L21 31Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M33 23 q3 5 0 8 q-3 -3 0 -8z" fill="currentColor"/></svg></button>
-     <span class="sep"></span>
-     <label>Негізгі <input type="color" id="c1" value="#1d3fa8"></label>
-     <label>Қосымша <input type="color" id="c2" value="#ffe100"></label>
-     <label>Стиль <select id="pst"><option value="s">Контур</option><option value="f">Құю</option><option value="sf" selected>Контуры бар құю</option></select></label>
-     <label>Ені <select id="lw"><option>2</option><option selected>4</option><option>8</option><option>12</option></select></label>
-     <span class="sep"></span>
-     <label>Мәтін <input type="text" id="ptxt" value="Менің үйім" maxlength="40"></label>
-     <button id="undo">Болдырмау</button>
-     <button id="clr">Тазарту</button>
-    </div>
-    <canvas class="pcv" id="paint" width="800" height="440"></canvas>
-    <p class="hint" id="phint"></p>
-   </div>
-  </div>
-  <div class="next"><a class="go" href="#test-2">2-тақырып бойынша тест</a><a class="go alt" href="#teoriya-3">Келесі: 3-тақырып →</a></div>
- </div>
 </section>
 
-<style>
-.lwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}
-.lpanel{background:var(--bg);border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.lpanel .lt{font-family:Unbounded;font-size:13px;padding:8px 10px;background:var(--soft);border-bottom:2px solid var(--line)}
-.lrow{display:grid;grid-template-columns:28px 56px 1fr;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px;font-weight:700;font-size:15px}
-.lrow.on{background:light-dark(#cfe3ff,#1b3566);outline:2px solid var(--b);outline-offset:-2px}
-.lrow input{width:20px;height:20px;accent-color:var(--b)}
-.lrow canvas{width:56px;height:35px;border:1px solid var(--line);border-radius:4px}
-.lbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px}
-.lbtns button{min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:800;font-size:13px;padding:2px}
-.lprops{padding:8px 10px;border-top:2px solid var(--line);display:grid;gap:6px;font-size:14px}
-.lprops input[type=text]{font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.lst{font-weight:800;color:var(--b);font-size:15px;margin:6px 0 0}
-.mission{margin:10px 0 0;padding-left:20px;font-size:15px}
-.mission li{margin:2px 0}
-.mission li.done{color:var(--g);text-decoration:line-through}
-@media(max-width:760px){.lwrap{grid-template-columns:1fr}}
-</style>
-<section class="view theory band" id="v-teoriya-3">
- <div class="wrap">
-  <div class="kicker" style="color:var(--mute)">14–15-сабақтар · 2 сағат · Paint.NET · 15-сабақта — БЖБ № 2</div>
-  <h2>3-тақырып. Растрлық кескінді өңдеу құралдары</h2>
-  <div class="goal"><b>Мақсаты</b><div><span class="code">5.2.2.2</span> — растрлық кескінді өңдеу құралдарын пайдалану: ерекшелеу, жылжыту, кадрлау (қию), қабаттармен жұмыс.</div>
-  <b>Үйренетінің</b><div>суреттің бөлігін ерекшелеу, оны жылжыту, суретті қиып алу және бір объектіні түзеткенде басқаларын бүлдірмеу үшін қабаттарда сурет салу.</div></div>
-
-  <h3><span class="n">1</span>Өңдеу (редакциялау) дегеніміз не?</h3>
-  <div class="def"><strong>Кескінді өңдеу</strong> — дайын суретті өзгерту: бір бөлігін ерекшелеу, жылжыту, көшіру, өшіру, артық шеттерін қию, өлшемін өзгерту, бұру, объектілерді қабаттарға бөлу.</div>
-  <p>Өңдеу құралдарының барлығы дерлік <b>ерекшеленген аймақпен</b> жұмыс істейді. Сондықтан алдымен ерекшелеуді үйренеміз.</p>
-
-  <h3><span class="n">2</span>Ерекшелеу</h3>
-  <p>Ерекшеленген аймақ жыпылықтайтын үзік сызықпен («жүгіретін құмырсқалар») қоршалады. Сурет салу, өшіру және бояу тек оның ішінде ғана орындалады — қалған сурет қорғалған.</p>
-  <div class="tools">
-   <div class="tool"><svg viewBox="0 0 40 40"><rect x="6" y="9" width="28" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/></svg><div><b>Тіктөртбұрышты ерекшелеу</b><span>Тінтуірмен соз — тіктөртбұрыш ерекшеленеді. <kbd>Shift</kbd> пернесімен — шаршы. <kbd>S</kbd> пернесі.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><path d="M8 26 C4 12 22 4 32 12 C38 18 30 30 20 28 C14 27 12 32 16 36" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/></svg><div><b>Лассо</b><span>Қарындашпен сызғандай кез келген пішінді аймақты қоршап ал.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/></svg><div><b>Эллипстік ерекшелеу</b><span>Сопақшаны ерекшелейді, <kbd>Shift</kbd> пернесімен — шеңберді.</span></div></div>
-   <div class="tool"><svg viewBox="0 0 40 40"><line x1="8" y1="33" x2="26" y2="15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M29 4 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#ffc400"/></svg><div><b>Сиқырлы таяқша</b><span>Бір шерту ұқсас түсті бүкіл аймақты ерекшелейді. Қаншалықты ұқсас екенін «Рұқсат (Допуск)» реттейді.</span></div></div>
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="btn ghost small" id="backMenu">◀ Мәзір</button>
+    <div class="lt" id="lvlTitle">Деңгей</div>
+    <div class="dots" id="dots"></div>
+    <div class="spacer"></div>
+    <div class="chip">⏱ <span id="timer">00:00</span></div>
+    <div class="chip">✅ <span id="scoreTxt">0</span></div>
+    <div class="chip sensor">📡 <b id="usVal">Ультрадыбыс: —</b></div>
+    <div class="chip sensor"><span class="lamp" id="colLamp" style="background:#fff"></span> <b id="colVal">Түс: ақ</b></div>
   </div>
-  <table class="stack">
-   <thead><tr><th>Әрекет</th><th>Пернелер</th></tr></thead>
-   <tbody>
-    <tr><td>Барлығын ерекшелеу</td><td><kbd>Ctrl+A</kbd></td></tr>
-    <tr><td>Ерекшелеуді алып тастау</td><td><kbd>Ctrl+D</kbd></td></tr>
-    <tr><td>Көшіру / қиып алу / кірістіру</td><td><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd></td></tr>
-    <tr><td>Ерекшеленгенді өшіру</td><td><kbd>Delete</kbd></td></tr>
-   </tbody>
-  </table>
-
-  <h3><span class="n">3</span>Жылжыту</h3>
-  <p><b>«Ерекшеленген аймақты жылжыту»</b> құралы (<kbd>M</kbd> пернесі) ерекшелеу ішіндегі пиксельдердің өзін жылжытады. Объектіні тінтуірмен ұстап сүйре. Егер ештеңе ерекшеленбесе, бүкіл белсенді қабат қозғалады.</p>
-  <p>Оған ұқсас <b>«Ерекшелеуді жылжыту»</b> құралы бар — ол тек үзік жақтауды ғана жылжытады, ал сурет орнында қалады. Шатастырып алма!</p>
-  <div class="tip">Егер бүкіл сурет бір қабатта болса, объектіні жылжытқаннан кейін ескі орнында <b>«тесік»</b> — бос (мөлдір) орын қалады. Ал объект бөлек қабатта салынған болса, оның астынан төменгі қабаттағы фон көрінеді де, ешқандай тесік қалмайды.</div>
-
-  <h3><span class="n">4</span>Кадрлау (қию)</h3>
-  <div class="def"><strong>Кадрлау</strong> — кескінді қию: тек қажетті бөлігін қалдырып, шеттеріндегі артық жерлердің бәрін алып тастаймыз.</div>
-  <ol class="steps">
-   <li>Суреттің қажетті бөлігін ерекшеле, мысалы тіктөртбұрышты ерекшелеумен.</li>
-   <li><b>Кескін → Ерекшелеу бойынша қию</b> мәзірі немесе <kbd>Ctrl+Shift+X</kbd>.</li>
-   <li>Кенеп өлшемі ерекшеленген аймаққа тең болады.</li>
-  </ol>
-  <p>«Кескін» мәзірінде тағы мыналар бар: <b>Өлшемін өзгерту</b> (<kbd>Ctrl+R</kbd>) — бүкіл суретті кішірейту немесе үлкейту, <b>Бұру</b> және көлденең немесе тік бағытта <b>Шағылыстыру</b>.</p>
-
-  <h3><span class="n">5</span>Қабаттар</h3>
-  <div class="def"><strong>Қабат</strong> — мөлдір үлдір (плёнка) сияқты. Үлдірлерді бірінің үстіне бірін жинап қояды, әрқайсысына өз суреті салынады. Жоғарыдан қарағанда біз бір ортақ суретті көреміз.</div>
-  <p>Paint.NET-тегі сұр-ақ торкөздер (шахмат тақтасы сияқты) қабаттың <b>мөлдір</b> екенін білдіреді — онда ештеңе салынбаған. Төменгі қабат әдетте <b>«Фон»</b> деп аталады. Жоғарғы қабаттар төменгілерді жабады: тізімде не жоғары тұрса, үстінен сол көрінеді.</p>
-  <div class="tip">Басты ереже: біз әрқашан <b>белсенді қабатта</b> сурет саламыз. Ол «Қабаттар» терезесінде көк түспен ерекшеленіп тұрады. Сурет салмас бұрын қай қабат таңдалғанын тексер!</div>
-  <table class="stack">
-   <thead><tr><th>Не істеу керек</th><th>Paint.NET-те оны қалай істейді</th></tr></thead>
-   <tbody>
-    <tr><td>«Қабаттар» терезесін ашу</td><td><kbd>F7</kbd> пернесі немесе жоғарғы оң жақ бұрыштағы қабаттар белгішесі</td></tr>
-    <tr><td>Жаңа қабат қосу</td><td>Қабаттар → Жаңа қабат қосу мәзірі немесе <kbd>Ctrl+Shift+N</kbd></td></tr>
-    <tr><td>Қабаттың атын өзгерту, мөлдірлігін баптау</td><td>Қабатты екі рет шерту → Қабат қасиеттері</td></tr>
-    <tr><td>Қабатты жасыру немесе көрсету</td><td>Қабаттың жанындағы құсбелгі</td></tr>
-    <tr><td>Қабатты жоғары көтеру немесе төмен түсіру</td><td>«Қабаттар» терезесінің төменіндегі көрсеткі батырмалар</td></tr>
-    <tr><td>Қабатты көшіру</td><td>«Қабатты көшіру (дублировать)» батырмасы</td></tr>
-    <tr><td>Суреттің бөлігін ерекшелеу</td><td>Тіктөртбұрышты ерекшелеу, Лассо, Эллипстік ерекшелеу, Сиқырлы таяқша</td></tr>
-    <tr><td>Ерекшеленген объектіні жылжыту</td><td>Ерекшеленген аймақты жылжыту (<kbd>M</kbd> пернесі)</td></tr>
-    <tr><td>Суретті қию (кадрлау)</td><td>Қажетті бөлікті ерекшелеу → Кескін → Ерекшелеу бойынша қию немесе <kbd>Ctrl+Shift+X</kbd></td></tr>
-   </tbody>
-  </table>
-  <div class="two">
-   <div class="card"><h4>Қабаттар не үшін керек?</h4><ul>
-    <li>бір объектіні өзгертіп, басқаларын бүлдірмеуге болады;</li>
-    <li>объектіні оңай жылжытуға болады және астында «тесік» қалмайды;</li>
-    <li>қабатты жасыруға немесе қабаттардың орнын ауыстыруға болады;</li>
-    <li>бүкіл суретті қайта салмай-ақ, қатені бір қабатта түзетуге болады.</li></ul></div>
-   <div class="card"><h4>Қабаттарды қалай сақтауға болады?</h4>Қабаттар тек Paint.NET пішімінде — <b>PDN</b>-де сақталады. Егер суретті <b>PNG</b> немесе <b>JPEG</b> ретінде сақтасаң, барлық қабаттар біреуіне бірігіп кетеді («біріктіру»). Кеңес: екі файл сақта — жұмыс істеу үшін PDN және көрсету үшін PNG.</div>
+  <div class="main">
+    <div class="arena" id="arena"><canvas id="gameCv"></canvas></div>
+    <div class="panel" id="panel"></div>
   </div>
-
-  <h3><span class="n">6</span>Өзің байқап көр: «Қабаттар» терезесі</h3>
-  <div class="demo">
-   <h4>Миссияларды орында — құсбелгілер өздері қойылады</h4>
-   <div class="ebar" id="lbar" style="margin-bottom:8px">
-    <button data-t="move" title="Жылжыту (M)">Жылжыту</button>
-    <button data-t="brush" title="Қылқалам">Қылқалам</button>
-    <button data-t="eraser" title="Өшіргіш">Өшіргіш</button>
-    <button data-t="sel" title="Тіктөртбұрышты ерекшелеу">Ерекшелеу</button>
-    <label>Түс <input type="color" id="lcol" value="#ffffff"></label>
-    <button id="lcrop" title="Ерекшелеу бойынша қию">Ерекшелеу бойынша қию</button>
-    <button id="ldesel" title="Ерекшелеуді алу">Ерекшелеуді алу</button>
-    <button id="lreset">Басынан</button>
-   </div>
-   <div class="lwrap">
-    <div><canvas class="pcv" id="lcv" width="640" height="400"></canvas><p class="lst" id="lst"></p><p class="hint" id="lhint"></p></div>
-    <div class="lpanel">
-     <div class="lt">Қабаттар</div>
-     <div id="lrows"></div>
-     <div class="lbtns">
-      <button id="ladd" title="Жаңа қабат қосу">+ Қабат</button>
-      <button id="ldup" title="Қабатты көшіру">Көшірме</button>
-      <button id="lup" title="Қабатты көтеру" aria-label="Қабатты көтеру">▲</button>
-      <button id="ldown" title="Қабатты түсіру" aria-label="Қабатты түсіру">▼</button>
-      <button id="ldel" title="Қабатты өшіру">Өшіру</button>
-     </div>
-     <div class="lprops"><b>Қабат қасиеттері</b>
-      <label>Аты <input type="text" id="lname" maxlength="20"></label>
-      <label>Мөлдір еместігі: <output id="lopo">255</output><input type="range" id="lop" min="0" max="255" value="255"></label>
-     </div>
-    </div>
-   </div>
-   <ol class="mission" id="mis">
-    <li data-m="hide">«Фон» қабатын құсбелгімен жасыр — шахматты мөлдірлікті көресің.</li>
-    <li data-m="move">«Күн» қабатын белсенді етіп, күнді «Жылжыту» құралымен жылжыт — астында тесік қалмайды.</li>
-    <li data-m="add">Жаңа қабат қосып, оған қылқаламмен бұлт сал.</li>
-    <li data-m="order">Кез келген қабатты ▲ ▼ батырмаларымен жоғары көтер немесе төмен түсір.</li>
-    <li data-m="crop">Үйді ерекшелеп, суретті ерекшелеу бойынша қи.</li>
-   </ol>
-  </div>
-
-  <h3><span class="n">7</span>Практика: қабаттарда сурет салу</h3>
-  <ol class="steps">
-   <li>«Фон» қабаты: аспан мен жерді боя.</li>
-   <li><kbd>Ctrl+Shift+N</kbd> — жаңа қабат, оның атын «Үй» деп өзгерт (қабатты екі рет шерт). Фигуралармен үй сал.</li>
-   <li>Жаңа «Күн» қабаты — күн сал. Ең жақсы орын табу үшін оны <kbd>M</kbd> құралымен жылжыт.</li>
-   <li>Жаңа «Жазу» қабаты — мәтін қос.</li>
-   <li>Қабаттарды құсбелгілермен жасырып, көрсетіп, ретін ауыстырып көр — не өзгеретінін бақыла.</li>
-   <li>Суреттің негізгі бөлігін ерекшелеп, артығын қиып таста (<kbd>Ctrl+Shift+X</kbd>).</li>
-   <li>Файлды PDN (қабаттарымен) пішімінде және көшірмесін PNG пішімінде сақта.</li>
-  </ol>
-  <div class="next"><a class="go" href="#test-3">3-тақырып бойынша тест</a><a class="go alt" href="#igra">Ойынға өту →</a></div>
- </div>
 </section>
 
-<style>
-#v-test .wrap{max-width:900px}
-.tmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
-.tcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:18px;background:var(--bg);min-height:160px;transition:border-color .15s,transform .15s}
-.tcard:hover{border-color:var(--m);transform:translateY(-2px)}
-.tcard .tn{align-self:start;background:var(--y);color:#13151b;font-weight:800;border-radius:8px;padding:2px 10px;font-size:14px}
-.tcard b{font-family:Unbounded;font-size:17px;line-height:1.2}
-.tcard small{color:var(--mute);font-size:14px;margin-top:auto}
-.tname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-weight:700}
-.tname input{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(300px,100%)}
-.tq{margin-top:16px}
-.tqh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--mute);font-size:15px}
-.tbar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0 18px}
-.tbar i{display:block;height:100%;background:var(--m);transition:width .3s}
-.tq h3{font-size:clamp(19px,2.8vw,26px);margin-bottom:16px}
-.topts{display:grid;gap:10px}
-.topts button{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:left;border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:17px}
-.topts button span{width:36px;height:36px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-family:Unbounded;font-size:14px}
-.topts button:hover:not(:disabled){border-color:var(--c)}
-.topts button.ok{border-color:var(--g);background:light-dark(#e3f9ec,#0f2c1c)}
-.topts button.ok span{background:var(--g);color:#fff}
-.topts button.no{border-color:var(--r);background:light-dark(#ffe6e9,#331217)}
-.topts button.no span{background:var(--r);color:#fff}
-.topts button:disabled{cursor:default}
-.tex{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:16px}
-.tbtn{margin-top:16px;background:var(--m);color:#fff;border:0;border-radius:14px;padding:14px 26px;font-family:Unbounded;font-weight:800;font-size:15px;min-height:50px}
-.tres{text-align:center;margin-top:16px}
-.tmark{display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;background:var(--y);color:#13151b;font-family:Unbounded;font-size:56px;font-weight:800;margin:8px 0}
-.tres .big{font-family:Unbounded;font-size:clamp(22px,3vw,30px)}
-.tmist{text-align:left;margin:18px 0;display:grid;gap:8px}
-.tmist div{border-left:5px solid var(--r);background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px}
-.tacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-</style>
-<section class="view band" id="v-test">
- <div class="wrap">
-  <h2 style="font-size:clamp(24px,3.6vw,38px)">Білімді тексеру</h2>
-  <div id="tbox"></div>
- </div>
+<!-- RESULTS -->
+<section id="results" class="screen">
+  <div class="card">
+    <div class="ringpct">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#eef1f7" stroke-width="14"/><circle id="pctArc" cx="60" cy="60" r="52" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/></svg>
+      <div class="val"><b id="pctTxt">0%</b><span id="ptsTxt">32 баллдан 0</span></div>
+    </div>
+    <div class="res-info">
+      <h2>🏆 Менің нәтижем</h2>
+      <div class="who" id="who"></div>
+      <div class="msg" id="resMsg"></div>
+      <table class="rt"><thead><tr><th>Деңгей</th><th>Балл</th><th>Уақыт</th><th>Жұлдыздар</th></tr></thead><tbody id="resBody"></tbody></table>
+      <div class="warn" id="resWarn"></div>
+      <div class="mbtns" style="justify-content:flex-start;margin-top:16px">
+        <button class="btn blue small" id="resMenu">◀ Деңгейлерге</button>
+        <button class="btn small" id="resAgain">🔄 Қайта бастау</button>
+      </div>
+    </div>
+  </div>
 </section>
 
-<style>
-#v-igra{padding-top:18px}
-.gwrap{max-width:1240px;margin:0 auto}
-#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:82vh;background:#070a1c;border-radius:20px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;color:#fff;font-family:Nunito}
-#stage:fullscreen{border-radius:0;max-height:none;aspect-ratio:auto;height:100%}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:10px 12px;pointer-events:none;z-index:3}
-.hbox{background:rgba(7,10,28,.72);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 12px;font-family:'Press Start 2P',monospace;font-size:clamp(9px,1.3vw,14px);line-height:1.7}
-.hbox small{display:block;font-family:Nunito;font-weight:800;font-size:12px;opacity:.75}
-#hearts{display:flex;gap:4px;margin-top:4px}
-#hearts svg{width:18px;height:18px}
-#pw{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:flex-end}
-#pw span{font-family:Nunito;font-weight:800;font-size:12px;padding:2px 8px;border-radius:99px}
-.prog{height:8px;background:rgba(255,255,255,.15);border-radius:9px;margin-top:6px;overflow:hidden;width:min(200px,24vw)}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff3b4e,#1fc96b,#2f6bff);width:0;transition:width .3s}
-#qpanel{position:absolute;left:50%;top:clamp(64px,14%,96px);transform:translate(-50%,-20px);width:min(760px,94%);background:rgba(7,10,28,.88);border:3px solid #fff;border-radius:18px;padding:10px 16px 12px;text-align:center;z-index:4;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
-#qpanel.on{opacity:1;transform:translate(-50%,0)}
-#qmeta{font-size:13px;font-weight:800;opacity:.75}
-#qtext{font-family:Unbounded;font-size:clamp(13px,2vw,20px);line-height:1.25;margin:4px 0 8px;text-wrap:balance}
-#qopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#qopts div{border-radius:10px;padding:6px 6px;font-weight:800;font-size:clamp(12px,1.5vw,16px);line-height:1.2;color:#fff;cursor:pointer;overflow-wrap:anywhere}
-#qpanel.on:not(.ask) #qtext{display:none}
-#qpanel.ask{top:50%;transform:translate(-50%,-50%);pointer-events:auto;padding:16px 18px 18px;border-color:#ffe100;box-shadow:0 0 0 9999px rgba(5,7,20,.55);max-height:94%;overflow:auto}
-#qpanel.ask #qtext{font-size:clamp(17px,2.8vw,30px);margin:8px 0 14px}
-#qpanel.ask #qopts div{font-size:clamp(14px,2vw,20px);padding:12px 6px;opacity:.55;transition:opacity .15s,transform .15s;min-height:48px;display:grid;place-items:center}
-#qpanel.ask #qopts div.sel{opacity:1;transform:scale(1.05);outline:3px solid #fff}
-#qask{display:none;margin-top:14px}
-#qpanel.ask #qask{display:block}
-#qpanel.ask .qbar{display:none}
-#qask p{margin:0 0 10px;font-size:clamp(13px,1.6vw,16px);opacity:.85}
-.qbar{height:6px;background:rgba(255,255,255,.18);border-radius:9px;margin-top:8px;overflow:hidden}
-.qbar i{display:block;height:100%;background:#ffe100;width:0}
-#fx{position:absolute;inset:0;pointer-events:none;z-index:5;display:grid;place-items:center}
-.pop{position:absolute;font-family:Unbounded;font-weight:800;font-size:clamp(22px,4vw,44px);text-shadow:0 4px 0 rgba(0,0,0,.45);animation:pop 1.1s ease-out forwards;white-space:nowrap}
-.pop.small{font-size:clamp(14px,2vw,22px)}
-.pop.big{font-size:clamp(24px,5vw,60px);animation-duration:2.2s;text-align:center;white-space:normal;width:90%}
-@keyframes pop{0%{transform:translateY(20px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.1);opacity:1}70%{opacity:1}100%{transform:translateY(-60px) scale(1);opacity:0}}
-#flash{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0}
-.screen{position:absolute;inset:0;z-index:6;background:rgba(5,7,20,.84);display:none;place-items:center;padding:14px;overflow:auto}
-.screen.on{display:grid}
-.panel{width:min(760px,100%);text-align:center}
-.panel h2{font-family:Unbounded;font-size:clamp(22px,4vw,44px);margin:0 0 6px}
-.panel h2 span{color:#ffe100}
-.panel p{margin:4px 0}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.modes button{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:10px 6px;min-height:48px;font-weight:800;line-height:1.25}
-.modes button small{display:block;font-weight:600;opacity:.75;font-size:12px}
-.modes button.on{border-color:#ffe100;background:rgba(255,225,0,.14)}
-.big-btn{background:#ec008c;color:#fff;border:0;border-radius:16px;padding:14px 34px;font-family:Unbounded;font-weight:800;font-size:clamp(16px,2vw,22px);min-height:52px;box-shadow:0 6px 0 #8a0052;transition:transform .1s}
-.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a0052}
-.ghost{background:transparent;border:2px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;padding:10px 18px;font-weight:800;min-height:44px;margin:6px}
-.name{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;width:min(280px,100%);text-align:center}
-.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;text-align:left;font-size:14px}
-.legend div{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}
-.legend i{flex:none;width:18px;height:18px;border-radius:4px}
-.recs{margin:10px auto 0;max-width:360px;text-align:left;font-size:14px}
-.recs ol{margin:4px 0;padding-left:22px}
-.stars{font-size:46px;letter-spacing:6px;color:#ffe100;line-height:1}
-.stars .off{color:rgba(255,255,255,.2)}
-.mist{text-align:left;max-height:30vh;overflow:auto;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 14px;margin:10px 0;font-size:14px}
-.mist p{margin:6px 0}
-.ctrl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:5}
-.ctrl button{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(7,10,28,.6);color:#fff;font-weight:800;display:grid;place-items:center}
-.tl,.tr{position:absolute;bottom:14px;display:none;gap:10px;z-index:5}
-.tl{left:14px}.tr{right:14px}
-.tl button,.tr button{width:68px;height:68px;border-radius:18px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:800;touch-action:manipulation}
-.tr button{width:80px;background:rgba(236,0,140,.45)}
-@media (hover:none),(pointer:coarse){.tl,.tr{display:flex}.ctrl{bottom:auto;top:84px;right:10px;flex-direction:column}.kbdhelp{display:none}}
-.ghelp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px;font-size:15px}
-.ghelp div{background:var(--soft);border-radius:14px;padding:12px 16px}
-.ghelp b{font-family:Unbounded;font-size:13px;display:block;margin-bottom:4px}
-@media(max-width:760px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){#v-igra{padding:8px}#stage{aspect-ratio:auto;height:calc(100svh - 70px);min-height:480px;max-height:none;border-radius:14px}.hbox{padding:4px 8px}.hbox small{font-size:11px}.dsk{display:none}.legend{font-size:12px;gap:4px}.legend div{padding:4px 6px}}
-</style>
-<section class="view band" id="v-igra">
- <div class="gwrap">
-  <div id="stage">
-   <div class="hud">
-    <div class="hbox"><small>Ұпай</small><span id="hScore">0</span><div id="hearts"></div></div>
-    <div class="hbox" style="text-align:center"><small id="hLvlName">1-деңгей</small><span id="hLvl">1/4</span><div class="prog"><i id="hProg"></i></div></div>
-    <div class="hbox" style="text-align:right"><small>Комбо</small><span id="hCombo">×1</span><div id="pw"></div></div>
-   </div>
-   <div id="qpanel"><div id="qmeta"></div><div id="qtext"></div><div id="qopts"></div><div class="qbar"><i id="qbar"></i></div><div id="qask"><p>Ойын кідіртілді. Сұрақты оқып, жауапты таңда (оны бас немесе ← → көрсеткілерімен таңда) да, «Кеттік!» немесе <b>Бос орын (Пробел)</b> пернесін бас.</p><button class="big-btn" id="bGo">КЕТТІК!</button></div></div>
-   <div id="fx"></div>
-   <div id="flash"></div>
-   <div class="ctrl"><button id="bMute" aria-label="Дыбыс" title="Дыбыс">♪</button><button id="bPause" aria-label="Кідірту" title="Кідірту (P)">II</button><button id="bFull" aria-label="Толық экран" title="Толық экран">⛶</button></div>
-   <div class="tl"><button data-k="L" aria-label="Солға">◀</button><button data-k="R" aria-label="Оңға">▶</button></div>
-   <div class="tr"><button data-k="J" aria-label="Секіру">▲</button></div>
+<div class="overlay" id="lvlEnd"><div class="modal" id="lvlEndBox"></div></div>
 
-   <div class="screen on" id="sStart"><div class="panel">
-    <h2>Пиксельдік <span>жарыс</span></h2>
-    <p class="dsk">Трасса бойымен жүгір, пиксельдер жина, кедергілерден жалтар. Сұрақ шыққанда ойын кідіреді: жауапты асықпай таңда да, дұрыс қақпа арқылы жүгіріп өт!</p>
-    <div class="legend">
-     <div><i style="background:#ff3b4e"></i>Қызыл блок — жалтарып өт</div>
-     <div><i style="background:repeating-linear-gradient(45deg,#ffe100 0 5px,#13151b 5px 10px)"></i>Кедергі — секіріп өт</div>
-     <div><i style="background:linear-gradient(135deg,#ff3b4e,#1fc96b,#2f6bff)"></i>Пиксельдер — +10 ұпай</div>
-     <div><i style="background:#5fe6ff;border-radius:50%"></i>Қалқан — қорғаныс</div>
-     <div><i style="background:#ffc400;border-radius:50%"></i>×2 — екі есе ұпай</div>
-     <div><i style="background:#fff"></i>Қақпа — жауап</div>
-    </div>
-    <div class="modes" id="modes">
-     <button data-m="full" class="on">Барлық тақырыптар<small>4 деңгей</small></button>
-     <button data-m="t1">1-тақырып<small>Графика және түс</small></button>
-     <button data-m="t2">2-тақырып<small>Фигуралар және мәтін</small></button>
-     <button data-m="t3">3-тақырып<small>Қабаттар және өңдеу</small></button>
-    </div>
-    <input class="name" id="pname" placeholder="Сенің атың" maxlength="18" aria-label="Сенің атың"><br><br>
-    <button class="big-btn" id="bStart">БАСТАУ</button>
-    <p class="kbdhelp" style="margin-top:10px;font-size:14px;opacity:.8">Басқару: ← → немесе A D — жолақты ауыстыру, ↑ / W / Бос орын — секіру, P — кідірту.</p>
-    <div class="recs" id="recs"></div>
-    <p style="font-size:13px;opacity:.6;margin-top:8px">@informatika_school</p>
-   </div></div>
-
-   <div class="screen" id="sPause"><div class="panel"><h2>Кідіріс (Пауза)</h2><p>Деміңді бас — трасса күте тұрады.</p><br><button class="big-btn" id="bResume">ЖАЛҒАСТЫРУ</button><br><button class="ghost" id="bQuit">Мәзірге шығу</button></div></div>
-
-   <div class="screen" id="sEnd"><div class="panel">
-    <h2 id="eTitle">Мәре!</h2>
-    <div class="stars" id="eStars"></div>
-    <p style="font-family:'Press Start 2P';font-size:clamp(14px,2.4vw,24px);margin:12px 0" id="eScore"></p>
-    <p id="eStat"></p>
-    <div class="mist" id="eMist"></div>
-    <button class="big-btn" id="bAgain">ТАҒЫ БІР РЕТ</button><br>
-    <a class="ghost" href="#test" style="display:inline-block;text-decoration:none">Тесттерге өту</a>
-   </div></div>
-   <div class="screen" id="sErr"><div class="panel"><h2>3D іске қосылмады</h2><p>Ойын үшін интернет (3D-кітапхана жүктеледі) және WebGL қолдайтын браузер — мысалы, жаңа Chrome, Edge немесе Firefox қажет. Бетті жаңартып көр.</p></div></div>
-  </div>
-  <div class="ghelp">
-   <div><b>R · G · B жолақтары</b>Сол жақ жолақ — қызыл, ортаңғы — жасыл, оң жақ — көк. Жауап нұсқалары жолақтар мен қақпалар сияқты түстерге боялған.</div>
-   <div><b>Сұрақ = кідіріс</b>Сұрақ экранда тұрғанда уақыт тоқтайды. Жауапты таңда — робот қажетті жолаққа өзі ауысады. Қақпаға жеткенше ойыңды өзгертуге болады.</div>
-   <div><b>Рекорд</b>Қатарынан дұрыс жауап бер: комбо көбейткішті ×3-ке дейін көтереді. ×2 бонусы 8 секундқа ұпайды екі еселейді.</div>
-  </div>
- </div>
-</section>
-</main>
-
-<style>
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-</style>
-<footer class="band" style="padding-block:20px"><div class="wrap"><span>2-бөлім «Цифрлық кескіндер» · 5-сынып · 5.2.2.1, 5.2.2.2, 5.2.2.3 мақсаттары</span><b>@informatika_school</b></div></footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-{
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ===================== ДЕРЕКТЕР ===================== */
+const LEVELS=[
+ {title:'Түс датчигі',sub:'Түстер, қара сызық, робот-бағдаршам',color:'#ef476f',kegel:'rainbow',
+  fact:'EV3 түс датчигі 7 түсті ажыратады: қара, көк, жасыл, сары, қызыл, ақ және қоңыр.',
+  icon:'<svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="48" rx="9" fill="#2b2d33"/><rect x="16" y="12" width="32" height="10" rx="3" fill="#3d4049"/><circle cx="32" cy="38" r="13" fill="#1a1b1f"/><circle cx="32" cy="38" r="9" fill="#ff3b3b"/><circle cx="29" cy="35" r="3" fill="#fff" opacity=".85"/><path d="M6 60 h52" stroke="#ef476f" stroke-width="4" stroke-linecap="round"/></svg>',
+  q:[
+   {t:'Роботқа түс датчигі не үшін қажет?',o:['Түстерді ажырату және алаңдағы сызықтарды көру үшін','Қабырғаға дейінгі қашықтықты өлшеу үшін','Мұғалімнің командаларын есту үшін','Роботтың жылдамырақ жүруі үшін'],e:'Түс датчигі бетке «қарап», оның түсін анықтайды.'},
+   {t:'Кегельринг роботында түс датчигі қай жаққа бағытталған?',o:['Төмен, алаңға қарай','Жоғары, төбеге қарай','Артқа, сымдарға қарай','Жан-жаққа, көрермендерге қарай'],e:'Ол рингтің шетіндегі қара сызықты байқау үшін төмен қарап тұрады.'},
+   {t:'Кегельрингте рингтің шетіндегі сызық қандай түсті болады?',o:['Қара','Қызыл','Жасыл','Сары'],e:'Ақ шеңбер қара сызықпен қоршалған — түс датчигі оны оңай байқайды.'},
+   {t:'Робот-бағдаршам: түс датчигі ҚЫЗЫЛ түсті көрді. Робот не істеуі керек?',o:['Тоқтауы керек','Жылдамырақ жүруі керек','Бұрылып кетіп қалуы керек','Дыбыс беріп, әрі қарай жүруі керек'],e:'Нағыз бағдаршамдағыдай: қызыл — тоқта!'},
+   {tf:true,t:'Түс датчигі кегляға дейінгі қашықтықты өлшей алады.',a:false,e:'Қашықтықты ультрадыбыс датчигі өлшейді, ал түс датчигі түсті анықтайды.'},
+   {t:'Түс датчигі бетке өз шамымен не үшін жарық түсіреді?',o:['Шағылысқан жарықты көріп, түсті анықтау үшін','Роботты әдемілеу үшін','Қарсыластың көзін шағылыстыру үшін','Алаңды жылыту үшін'],e:'Ақ бет жарықты көп шағылыстырады, қара бет — аз. Датчик оларды осылай ажыратады.'},
+   {t:'Кегельрингте түс датчигі қара сызықты көргенде робот не істейді?',o:['Тоқтайды және артқа шегінеді','Шеңберден әрі қарай шығып кетеді','Біржола өшіп қалады','Тоқтамай бір орында айнала береді'],e:'Кегля шеңберден шығып кетті, ал роботтың өзіне рингтен шығуға болмайды.'},
+   {t:'«Түсті таны» жарысында робот қандай кегльдерді итеріп шығарады?',o:['Тек белгілі бір түсті кегльдерді','Барлық кегльдерді қатарынан','Тек ең үлкен кегльдерді','Бірде-бір кегляны шығармайды'],e:'Кегляның түсін танып, тек қажеттілерін ғана итеріп шығару керек.'}
+  ]},
+ {title:'Ультрадыбыс датчигі',sub:'Қашықтық, жаңғырық, заттарды іздеу',color:'#3b82f6',kegel:'silver',
+  fact:'Дельфиндер де ультрадыбысты пайдаланады: олар лай суда да балықты осылай табады.',
+  icon:'<svg viewBox="0 0 64 64"><path d="M50 18 q8 14 0 28 M56 12 q11 20 0 40" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="6" y="16" width="38" height="32" rx="8" fill="#2b2d33"/><circle cx="17" cy="32" r="9" fill="#111"/><circle cx="33" cy="32" r="9" fill="#111"/><circle cx="17" cy="32" r="5" fill="#ff4747"/><circle cx="33" cy="32" r="5" fill="#ff4747"/></svg>',
+  q:[
+   {t:'Ультрадыбыс датчигі нені өлшейді?',o:['Затқа дейінгі қашықтықты','Заттың түсін','Ауа температурасын','Кегляның салмағын'],e:'Ол заттың алыс не жақын орналасқанын анықтайды.'},
+   {t:'Қай жануар осы датчик сияқты ультрадыбыс көмегімен бағдарланады?',o:['Жарқанат','Мысық','Үкі','Тасбақа'],e:'Жарқанат ультрадыбыс шығарып, жаңғырықты тыңдайды — қараңғыда осылай «көреді».'},
+   {tf:true,t:'Адам ультрадыбысты ести алады.',a:false,e:'Ультрадыбыс адам құлағы үшін тым жоғары жиілікті.'},
+   {t:'Ультрадыбыс датчигі қашықтықты қалай біледі?',o:['Дыбыс жіберіп, оның жаңғырығын қабылдайды','Затты суретке түсіреді','Затқа тиіп көреді','Оның түсін өлшейді'],e:'Дыбыс барып-қайтқанша неғұрлым көп уақыт өтсе, зат соғұрлым алыс.'},
+   {t:'Кегельрингте роботқа ультрадыбыс датчигі не үшін керек?',o:['Кегльдерді табу үшін','Қара сызықты көру үшін','Уақытты есептеу үшін','Музыка қосу үшін'],e:'Робот бұрылып, ультрадыбыспен кегляны «іздейді».'},
+   {t:'EV3 ультрадыбыс датчигі неге ұқсайды?',o:['Екі үлкен «көзге»','Дөңгелекке','Кішкентай батырмаға','Сымға'],e:'Бір «көзі» дыбыс жібереді, екіншісі жаңғырықты қабылдайды.'},
+   {tf:true,t:'Ультрадыбыс датчигі бар робот қабырғаға соғылмай, оның алдында тоқтай алады.',a:true,e:'Робот қабырғаның жақын екенін байқап, уақытында тоқтайды.'},
+   {t:'EV3 ультрадыбыс датчигі қашықтықты қандай өлшем бірлікпен көрсетеді?',o:['Сантиметрмен','Килограмммен','Градуспен','Литрмен'],e:'Қашықтық сантиметрмен өлшенеді.'}
+  ]},
+ {title:'Лабиринттен шығу',sub:'Қабырғалар, бұрылыстар, цикл',color:'#8b5cf6',kegel:'orange',
+  fact:'Робот-шаңсорғыштар да жиһазға соғылмау және пәтер ішінде жол табу үшін датчиктерді пайдаланады.',
+  icon:'<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" fill="#ede9fe"/><path d="M6 6h52v52H6z M20 6v30 M20 46v12 M34 20v38 M34 20h12 M48 34v24 M6 20h6 M48 6v18" stroke="#6d28d9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="13" cy="50" r="5" fill="#ef476f"/><path d="M41 47 l6 0" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/></svg>',
+  q:[
+   {t:'Алда лабиринт қабырғасы барын байқауға роботқа қай датчик көмектеседі?',o:['Ультрадыбыс датчигі','Түс датчигі','Ешқайсысы','EV3 блогының экраны'],e:'Ультрадыбыс қабырғаға дейінгі қашықтықты өлшейді.'},
+   {t:'Робот алдында қабырға жақын тұрғанын көрді. Ол не істеуі керек?',o:['Тоқтап, бұрылуы керек','Тіке жүруі керек','Жылдамырақ жүруі керек','Өшіп қалуы керек'],e:'Алдымен тоқтау, содан кейін бұрылып, бос жол іздеу керек.'},
+   {t:'Лабиринт дегеніміз не?',o:['Кіреберісі мен шығаберісі бар шытырман жолдар','Түзу жол','Дөңгелек ринг','Үлкен кегля'],e:'Лабиринтте көптеген бұрылыстар мен тұйықтар болады.'},
+   {tf:true,t:'Егер үнемі бір қабырғаны (мысалы, оң жақ қабырғаны) ұстап жүрсе, кәдімгі лабиринттен шығуға болады.',a:true,e:'Бұл «қол ережесі» — лабиринттен өтудің көне тәсілі.'},
+   {t:'Бағдарламада бірдей әрекеттердің қайталануы қалай аталады?',o:['Цикл','Кідіріс (пауза)','Датчик','Мотор'],e:'Робот қайта-қайта тексереді: қабырға бар ма? — және әрекет етеді.'},
+   {t:'Робот бір орында қалай бұрылады?',o:['Дөңгелектерді қарама-қарсы бағытта айналдырады','Екі моторды да өшіреді','Екі дөңгелекті де алға айналдырады','Роботты қолмен көтереді'],e:'Бір дөңгелек алға, екіншісі артқа айналады — робот орнында бұрылады.'},
+   {t:'Лабиринтте роботты кім басқарады?',o:['Робот өзі, бағдарлама бойынша','Оқушы пультпен','Мұғалім қолмен','Ешкім, робот тұрады'],e:'Робот өзі әрекет етеді — бағдарлама мен датчиктердің көрсеткіштері бойынша.'},
+   {t:'EV3 робот-арбашасында әдетте неше үлкен мотор болады?',o:['Екі','Бір','Бес','Бірде-біреу'],e:'Екі мотор: сол жақ және оң жақ дөңгелектерге арналған.'}
+  ]},
+ {title:'Кегельринг',sub:'Ережелер, кегльдер, төреші',color:'#f59e0b',kegel:'white',
+  fact:'2010 жылғы 21–23 маусымда Қытайда Android-роботтар арасында алғашқы Олимпиада ойындары өтті: роботтар футбол ойнап, тіпті барабанда ойнаудан жарысты!',
+  icon:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#111"/><circle cx="32" cy="32" r="23" fill="#fff"/><g fill="#9aa3ad"><circle cx="32" cy="16" r="4"/><circle cx="48" cy="32" r="4"/><circle cx="32" cy="48" r="4"/><circle cx="16" cy="32" r="4"/><circle cx="43" cy="21" r="4"/><circle cx="21" cy="43" r="4"/><circle cx="43" cy="43" r="4"/><circle cx="21" cy="21" r="4"/></g><rect x="27" y="27" width="10" height="10" rx="2" fill="#f59e0b"/></svg>',
+  q:[
+   {t:'«Кегельринг» атауы қандай екі сөзден тұрады?',o:['Кегли + ринг','Кегли + сурет','Сақина + жүгіру','Кегли + доп'],e:'Кегли — итеріп шығаратын заттар, ринг — дөңгелек алаң.'},
+   {t:'Кегельрингтегі роботтың мақсаты қандай?',o:['Қысқа уақыт ішінде кегльдерді шеңберден итеріп шығару','Барлық кегльдерді ортаға жинау','Кегльдерге тимей, айналып өту','Кегльдерді доппен құлату'],e:'Робот барлық кегльдерді неғұрлым тез итеріп шығарса, соғұрлым жақсы.'},
+   {t:'Рингке неше кегля қойылады?',o:['8','4','10','12'],e:'Сегіз кегля шеңбер бойымен біркелкі орналастырылады.'},
+   {t:'Кегльдер қара сызықтан қандай қашықтықта қойылады?',o:['12–15 см','1–2 см','50 см','1 метр'],e:'Жарыс шарттарында осылай көрсетілген.'},
+   {t:'Сөре алдында роботты қайда қояды?',o:['Дәл рингтің ортасына','Қара сызықтың үстіне','Шеңбердің сыртына','Қатысушы қалаған жерге'],e:'Робот белгіленген орыннан — рингтің ортасынан бастайды.'},
+   {t:'Арбитр деген кім?',o:['Жарыс төрешісі','Команда капитаны','Көмекші робот','Көрермен'],e:'Арбитр итеріп шығарылған кегльдерді есепке алып, рингтен алып тастайды.'},
+   {t:'Кегельрингке арналған робот қандай датчиктермен жабдықталады?',o:['Ультрадыбыс және түс датчиктерімен','Тек түс датчигімен','Температура және дыбыс датчиктерімен','Ешқандай датчиксіз'],e:'Ультрадыбыс кегльдерді табады, түс датчигі қара сызықты көреді.'},
+   {t:'Кегля ретінде нені пайдалануға болады?',o:['Қаңылтыр құтылар, балалар боулингінің кегльдері, LEGO құрастырмалары','Ауыр кірпіштерді','Домалап кететін доптарды','Қағаз парақтарын'],e:'Кегльдер жеңіл, орнықты және датчиктерге жақсы көрінетін болуы керек.'}
+  ]}
+];
+
+/* ===================== ДЫБЫС ===================== */
+const Snd={ctx:null,on:true,m:null,
+ init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+ tone(f,d,type='sine',vol=.15,when=0,slide=null){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)},
+ noise(d,vol=.2,freq=1000){if(!this.on||!this.ctx)return;const c=this.ctx,b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start()},
+ click(){this.tone(700,.06,'square',.05)},
+ ping(){this.tone(1900,.09,'sine',.06);this.tone(1900,.08,'sine',.025,.13)},
+ found(){this.tone(880,.1,'triangle',.12);this.tone(1320,.16,'triangle',.12,.1)},
+ ok(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.2,'triangle',.14,i*.08))},
+ bad(){this.tone(240,.38,'sawtooth',.08,0,110);this.tone(180,.38,'square',.04,.05,90)},
+ clank(){this.noise(.28,.35,1500);this.tone(1100,.22,'triangle',.07,0,520)},
+ line(){this.tone(520,.08,'square',.05);this.tone(520,.08,'square',.05,.12)},
+ fanfare(){[523,659,784,659,784,1047].forEach((f,i)=>this.tone(f,.28,'triangle',.13,i*.13))},
+ sad(){[392,349,311].forEach((f,i)=>this.tone(f,.3,'triangle',.1,i*.18))},
+ motor(on){const c=this.ctx;if(!c)return;if(on&&this.on&&!this.m){const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=70;o2.type='square';o2.frequency.value=143;f.type='lowpass';f.frequency.value=380;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.04,c.currentTime+.12);o.connect(f);o2.connect(f);f.connect(g).connect(c.destination);o.start();o2.start();this.m={o,o2,g}}
+  else if(!on&&this.m){const{o,o2,g}=this.m,t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(g.gain.value,.0002),t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.stop(t+.2);o2.stop(t+.2);this.m=null}}
+};
+
+/* ===================== КӨМЕКШІ ФУНКЦИЯЛАР ===================== */
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2;
+const norm=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return`rgb(${r},${g},${b})`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ===== Сұрақтар банкі: [сұрақ, дұрыс, қате, қате, түсіндірме] ===== */
-const T1=[
- ['Пиксельдерден тұратын кескін — бұл … графика','Растрлық','Векторлық','Фракталдық','Растр — бұл пиксельдер торы.'],
- ['Геометриялық объектілерден тұратын кескін — бұл … графика','Векторлық','Растрлық','Пиксельдік','Вектор фигуралардың сипаттамасын сақтайды.'],
- ['Қай графиканы үлкейткенде «баспалдақтар» пайда болады?','Растрлықта','Векторлықта','Ешқайсысында','Үлкейткенде растрдың пиксельдері көрініп қалады.'],
- ['Телефон экранына арналған түстік модель','RGB','CMYK','PNG','Экран жарқырайды — RGB.'],
- ['Плакатты басып шығаруға арналған түстік модель','CMYK','RGB','SVG','Бояулармен басып шығару — CMYK.'],
- ['Кез келген өлшемдегі баннерге арналған логотипті … жасаған дұрыс','Векторда','Растрда','Пиксельде','Вектор сапасын жоғалтпай масштабталады.'],
- ['Телефон камерасымен түсірілген фото — бұл…','Растр','Вектор','3D-модель','Камера әр пиксельдің түсін жазып алады.'],
- ['Қай пішім векторлық?','SVG','JPEG','BMP','SVG, CDR, AI, EPS — векторлық пішімдер.'],
- ['Қай пішім растрлық?','PNG','SVG','CDR','BMP, JPEG, PNG, GIF — растрлық пішімдер.'],
- ['R = 255, G = 255, B = 255. Қандай түс?','Ақ','Қара','Сұр','Барлық сәулелер толық жарықтықта ақ түс береді.'],
- ['R = 255, G = 0, B = 0. Қандай түс?','Қызыл','Жасыл','Көк','Тек қызыл (Red) жанып тұр.'],
- ['CMYK моделіндегі K әрпі нені білдіреді?','Қара','Қызыл','Көгілдір','K — Key, қара бояу.'],
- ['CMYK моделіндегі C әрпі нені білдіреді?','Көгілдір','Қызыл','Қоңыр','C — Cyan, көгілдір.'],
- ['Растрдың ең кіші элементі','Пиксель','Вектор','Бит','Пиксель — «сурет элементі».'],
- ['Векторлық редактор','Inkscape','Paint','GIMP','Inkscape, CorelDRAW, Illustrator — векторлық редакторлар.'],
- ['Растрлық редактор','Paint.NET','Inkscape','CorelDRAW','Paint, Paint.NET, GIMP, Photoshop — растрлық редакторлар.'],
- ['Түс жарық сәулелерін қосу арқылы алынатын модель','RGB','CMYK','BMP','RGB — аддитивті модель.'],
- ['Визитканы баспаханаға жібереді. Модель қандай?','CMYK','RGB','HEX','Баспахана бояулармен басады — CMYK.'],
- ['Қай графика сапасын жоғалтпай масштабталады?','Векторлық','Растрлық','Кез келгені','Вектор формулалар бойынша қайта есептеледі.'],
- ['RGB моделінде түсті неше сан береді?','3','4','1','Қызыл, жасыл және көк — 0-ден 255-ке дейінгі үш сан.'],
- ['Проекторға арналған презентация слайдтары — … моделі','RGB','CMYK','JPEG','Проектор жарқырайды — RGB.']
-];
-const T2=[
- ['Шеңберді қандай құралмен салады?','Эллипс','Тіктөртбұрыш','Сызық','Shift пернесімен Эллипс шеңбер береді.'],
- ['Тегіс шеңбер шығу үшін қай пернені ұстап тұру керек?','Shift','Ctrl','Alt','Shift фигураның пропорцияларын сақтайды.'],
- ['Шаршы = тіктөртбұрыш + … пернесі','Shift','Enter','Tab','Shift пернесімен тіктөртбұрыш шаршыға айналады.'],
- ['Paint.NET-те жұлдыз немесе алтыбұрышты қайдан табуға болады?','Фигуралар тізімінен','Палитрадан','Қабаттардан','«Фигуралар» құралында дайын фигуралар тізімі бар.'],
- ['Фигураның ішкі бөлігі — бұл…','Құю (бояу)','Контур','Кенеп','Құю — фигураның ішіндегі түс.'],
- ['Фигураның шекарасы — бұл…','Контур','Құю (бояу)','Палитра','Контур — фигураның жиегі.'],
- ['Тұйық аймақты немен бояуға болады?','Құю (шелек)','Өшіргіш','Масштаб','Шелек тұйық аймақты бояйды.'],
- ['Жазуды қандай құралмен жасайды?','Мәтін','Қылқалам','Өшіргіш','«Мәтін» құралы, T пернесі.'],
- ['Контурда үзік бар. Құю не болады?','Ағып кетеді','Ішінде қалады','Жоғалады','Бояу үзік арқылы шығып, фонды бояйды.'],
- ['Бұрыштары дөңгеленген батырма — бұл…','Дөңгел. тіктөртб.','Эллипс','Сызық','Дөңгеленген тіктөртбұрыш.'],
- ['«Контуры бар» стилі: контур … салынады','Негізгі түспен','Қосымша түспен','Әрқашан қарамен','Контур — негізгі түс, құю — қосымша түс.'],
- ['«Контуры бар» стилі: құю … орындалады','Қосымша түспен','Негізгі түспен','Әрқашан ақпен','Құю — қосымша түс.'],
- ['«Фигура контуры» стилі — фигураның ішінен … көрінеді','Фон','Қара түс','Шахматка','Құюсыз ішінен фон көрінеді.'],
- ['Иілген сызықты қандай құралмен салады?','Сызық/қисық','Тіктөртбұрыш','Құю','Сызықты нүктелерінен тартып майыстыруға болады.'],
- ['Enter басқаннан кейінгі фигура — бұл…','Пиксельдер','Объект','Формула','Дайын фигура растр пиксельдеріне айналады.'],
- ['Контурдың қалыңдығын қайдан береді?','Қылқалам ені','Масштаб','Кенеп өлшемі','Баптаулар тақтасындағы «Қылқалам ені».'],
- ['Соңғы әрекетті қалай болдырмауға болады?','Ctrl + Z','Ctrl + S','Ctrl + P','Ctrl+Z — болдырмау.'],
- ['Paint.NET-те мәтін қандай түспен жазылады?','Негізгі түспен','Қосымша түспен','Әрқашан қарамен','Мәтін түсі — негізгі түс.'],
- ['Paint.NET — бұл … редактор','Растрлық','Векторлық','Мәтіндік','Paint.NET-те бәрі пиксельдерге айналады.'],
- ['Шелекпен тінтуірдің оң жақ батырмасын шерту — … түс','Қосымша','Негізгі','Ақ','Сол жақ батырма — негізгі, оң жақ — қосымша.'],
- ['Кенеп өлшемін өзгерту —','Ctrl+Shift+R','Ctrl+Shift+N','Ctrl+A','Кескін → Кенеп өлшемі.']
-];
-const T3=[
- ['Қабат неге ұқсайды?','Мөлдір үлдірге','Картон парағына','Жақтауға','Қабаттар — бірінің үстіне бірі қойылған мөлдір үлдірлер.'],
- ['Сұр-ақ торкөздер (шахматка) нені білдіреді?','Мөлдірлікті','Қатені','Ақ түсті','Шахматка — қабатта ол жерде ештеңе жоқ екенін білдіреді.'],
- ['Біз қай қабатта сурет саламыз?','Белсенді қабатта','Төменгі қабатта','Бәрінде бірден','Әрқашан белсенді қабатта сурет саламыз.'],
- ['«Қабаттар» терезесінде белсенді қабат … түспен ерекшеленеді','Көк','Қызыл','Сары','Сурет салмас бұрын көк қабатты тексер!'],
- ['«Қабаттар» терезесін ашу пернесі','F7','F1','F5','F7 немесе жоғарғы оң жақтағы қабаттар белгішесі.'],
- ['Жаңа қабат қосу —','Ctrl+Shift+N','Ctrl+S','Ctrl+Z','Қабаттар → Жаңа қабат қосу.'],
- ['Қабатты қалай жасыруға болады?','Құсбелгіні алу','Қабатты өшіру','Ақпен бояу','Қабаттың жанындағы құсбелгі арқылы.'],
- ['Қабатты көтеру немесе түсіру — … батырмалар','Көрсеткілі','Масштаб','Палитра','«Қабаттар» терезесінің төменіндегі көрсеткілер.'],
- ['Қабатты көшіру — … батырмасы','Көшіру (Дублировать)','Біріктіру','Өшіру','«Қабатты көшіру».'],
- ['Қабат атын өзгерту: екі рет шерту →','Қабат қасиеттері','Кенеп өлшемі','Палитра','«Қабат қасиеттерінде» — аты мен мөлдірлігі.'],
- ['Кез келген пішінді аймақты ерекшелеу —','Лассо','Тіктөртб. ерекшелеу','Құю','Лассо қарындаш сияқты аймақты қоршап алады.'],
- ['Бір түсті аймақты бір шертумен ерекшелеу —','Сиқырлы таяқша','Лассо','Өшіргіш','Таяқша ұқсас түстерді ерекшелейді.'],
- ['Ерекшеленген объектіні жылжыту пернесі','M','T','F','Ерекшеленген аймақты жылжыту — M.'],
- ['Ерекшелеу бойынша қию —','Ctrl+Shift+X','Ctrl+Shift+N','Ctrl+X','Кескін → Ерекшелеу бойынша қию.'],
- ['Кадрлау — бұл…','Артығын қию','Түсті ауыстыру','Жаңа қабат','Тек қажетті бөлікті қалдырамыз.'],
- ['Жоғарғы қабат төменгілерді…','Жабады','Өшіреді','Бояйды','Тізімде не жоғары тұрса — үстінен сол көрінеді.'],
- ['Paint.NET қабаттарын сақтайтын пішім','PDN','JPEG','PNG','PNG және JPEG пішімдерінде қабаттар бірігіп кетеді.'],
- ['Қабаттардың басты пайдасы —','Бүлдірмей түзету','Кіші файл','Жылдам ДК','Басқаларын бүлдірмей, бір объектіні өзгертеміз.'],
- ['Ерекшелеуді алып тастау —','Ctrl+D','Ctrl+A','Ctrl+P','Ctrl+D — алып тастау, Ctrl+A — барлығын ерекшелеу.'],
- ['Барлығын ерекшелеу —','Ctrl+A','Ctrl+D','Ctrl+N','Ctrl+A бүкіл кенепті ерекшелейді.'],
- ['Қабатсыз объектіні жылжытты. Ескі орнында…','Тесік қалады','Көшірме қалады','Көлеңке қалады','Бос (мөлдір) орын қалады.']
-];
-const BANK={1:T1,2:T2,3:T3};
-const TOP={1:{name:'Компьютерлік графика және оның түрлері',code:'5.2.2.1'},2:{name:'Растрлық кескінді құру',code:'5.2.2.3'},3:{name:'Растрлық кескінді өңдеу құралдары',code:'5.2.2.2'}};
-const mkQ=(a,tp)=>{const order=shuffle([0,1,2]);const opts=order.map(i=>a[1+i]);return{q:a[0],opts,correct:order.indexOf(0),e:a[4],topic:tp}};
-
-/* hero pixel heart */
-{
- const rows=["0011100011100","0111110111110","1111111111111","1111111111111","1111111111111","0111111111110","0011111111100","0001111111000","0000111110000","0000011100000","0000001000000"];
- let s='';const sz=14.5,ox=210-6.5*sz;
- for(let x=30;x<210;x+=sz)s+=`<line x1="${x}" y1="30" x2="${x}" y2="200" stroke="#e5e7ee" stroke-width="1"/>`;
- rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='1')s+=`<rect x="${(ox+x*sz).toFixed(1)}" y="${40+y*sz}" width="${sz-1.5}" height="${sz-1.5}" fill="${(x+y)%5===0?'#c40074':'#ec008c'}"/>`}));
- $('#pxheart').innerHTML=s;
-}
-
-/* zoom demo */
-{
- const c=$('#zr'),x=c.getContext('2d');
- x.fillStyle='#fff';x.fillRect(0,0,24,24);
- x.beginPath();x.arc(12,12,9,0,7);x.fillStyle='#ffe100';x.fill();x.lineWidth=2;x.strokeStyle='#2f6bff';x.stroke();
- x.fillStyle='#13151b';x.beginPath();x.arc(9,10,1.3,0,7);x.fill();x.beginPath();x.arc(15,10,1.3,0,7);x.fill();
- x.beginPath();x.moveTo(8,14);x.quadraticCurveTo(12,18,16,14);x.lineWidth=1.4;x.strokeStyle='#13151b';x.stroke();
- const set=()=>{const z=+$('#zs').value;$('#zo').textContent='×'+z;const px=24*z*2.2+'px';c.style.width=px;c.style.height=px;const v=$('#zv');v.style.width=px;v.style.height=px};
- $('#zs').addEventListener('input',set);set();
-}
-/* RGB / CMYK */
-{
- const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
- const rgb=()=>{const r=+$('#r').value,g=+$('#g').value,b=+$('#b').value;$('#ro').textContent=r;$('#go').textContent=g;$('#bo').textContent=b;$('#rgbsw').style.background=`rgb(${r},${g},${b})`;$('#rgbt').textContent=`RGB(${r}, ${g}, ${b}) · ${hex(r,g,b)}`};
- const cmyk=()=>{const c=+$('#c').value,m=+$('#m').value,y=+$('#y').value,k=+$('#k').value;['c','m','y','k'].forEach(n=>$('#'+n+'o').textContent=$('#'+n).value+'%');const f=v=>255*(1-v/100)*(1-k/100);$('#cmyksw').style.background=`rgb(${f(c)},${f(m)},${f(y)})`;$('#cmykt').textContent=`CMYK ${c}/${m}/${y}/${k}`};
- ['r','g','b'].forEach(n=>$('#'+n).addEventListener('input',rgb));['c','m','y','k'].forEach(n=>$('#'+n).addEventListener('input',cmyk));rgb();cmyk();
-}
-const canvasPos=(cv,e)=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-
-/* ===== mini paint (2-тақырып) ===== */
-{
- const cv=$('#paint'),cx=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
- let tool='rect',undo=[],snap=null,st=null,poly=[],drawing=false,lastPen=null;
- const opt=()=>{const s=$('#pst').value;return{c1:$('#c1').value,c2:$('#c2').value,lw:+$('#lw').value,s:s!=='f',f:s!=='s',both:s==='sf'}};
- const hints={line:'Сызықты соз. Shift — тегіс бұрышпен.',rect:'Диагональ бойынша соз. Shift — шаршы.',rrect:'Диагональ бойынша соз — бұрыштары дөңгеленген тіктөртбұрыш.',ellipse:'Диагональ бойынша соз. Shift — шеңбер.',poly:'Кенепті шертіп, төбелерін қой. Бірінші нүктенің жанынан шертсең немесе екі рет шертсең — фигура тұйықталады.',pen:'Қылқалам: негізгі түспен қолмен сал.',text:'«Мәтін» өрісіне жазу енгіз де, кенепті шерт. Түсі — негізгі түс.',fill:'Тұйық аймақтың ішін шерт: сол жақ батырма — негізгі түс, оң жақ батырма — қосымша түс.'};
- const clear=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,W,H)};clear();
- const push=()=>{undo.push(cx.getImageData(0,0,W,H));if(undo.length>30)undo.shift()};
- const setTool=t=>{tool=t;poly=[];$$('#ebar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#phint').textContent=hints[t]};
- $('#ebar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});setTool('rect');
- $('#undo').onclick=()=>{if(undo.length){cx.putImageData(undo.pop(),0,0);poly=[]}};
- $('#clr').onclick=()=>{push();clear();poly=[]};
- function paintPath(o,closed){cx.lineWidth=o.lw;cx.lineJoin='round';cx.lineCap='round';
-  if(!closed){cx.strokeStyle=o.c1;cx.stroke();return}
-  if(o.f){cx.fillStyle=o.both?o.c2:o.c1;cx.fill()}
-  if(o.s){cx.strokeStyle=o.c1;cx.stroke()}}
- function shape(a,b,shift){
-  const o=opt();let [x0,y0]=a,[x1,y1]=b;cx.beginPath();
-  if(tool==='line'){if(shift){const dx=x1-x0,dy=y1-y0,ang=Math.round(Math.atan2(dy,dx)/(Math.PI/12))*(Math.PI/12),l=Math.hypot(dx,dy);x1=x0+Math.cos(ang)*l;y1=y0+Math.sin(ang)*l}cx.moveTo(x0,y0);cx.lineTo(x1,y1);paintPath(o,false);return}
-  if(shift){const s=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));x1=x0+Math.sign(x1-x0||1)*s;y1=y0+Math.sign(y1-y0||1)*s}
-  const x=Math.min(x0,x1),y=Math.min(y0,y1),w=Math.abs(x1-x0),h=Math.abs(y1-y0);
-  if(tool==='rect')cx.rect(x,y,w,h);
-  else if(tool==='rrect'){const r=Math.min(18,w/2,h/2);cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
-  else if(tool==='ellipse')cx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
-  paintPath(o,true);
- }
- function polyDraw(cur,close){cx.putImageData(snap,0,0);const o=opt();cx.beginPath();cx.moveTo(...poly[0]);poly.slice(1).forEach(p=>cx.lineTo(...p));if(close){cx.closePath();paintPath(o,true)}else{if(cur)cx.lineTo(...cur);cx.lineWidth=o.lw;cx.strokeStyle=o.c1;cx.lineJoin='round';cx.stroke()}}
- const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
- function flood(px,py,col){
-  px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=W||px>=H)return;
-  const img=cx.getImageData(0,0,W,H),d=img.data,i0=(py*W+px)*4,t=[d[i0],d[i0+1],d[i0+2]],f=hexRgb(col);
-  if(Math.abs(t[0]-f[0])+Math.abs(t[1]-f[1])+Math.abs(t[2]-f[2])<6)return;
-  const seen=new Uint8Array(W*H),stack=[px,py];
-  while(stack.length){const y=stack.pop(),x=stack.pop();if(x<0||y<0||x>=W||y>=H)continue;const k=y*W+x;if(seen[k])continue;seen[k]=1;const i=k*4;
-   if(Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])>110)continue;
-   d[i]=f[0];d[i+1]=f[1];d[i+2]=f[2];d[i+3]=255;stack.push(x+1,y,x-1,y,x,y+1,x,y-1)}
-  cx.putImageData(img,0,0);
- }
- cv.addEventListener('contextmenu',e=>e.preventDefault());
- cv.addEventListener('pointerdown',e=>{
-  const p=canvasPos(cv,e);
-  if(tool==='fill'){push();flood(p[0],p[1],e.button===2?opt().c2:opt().c1);return}
-  if(tool==='text'){const o=opt(),t=$('#ptxt').value.trim();if(!t)return;push();cx.fillStyle=o.c1;cx.font=`800 ${14+o.lw*4}px Nunito, sans-serif`;cx.textBaseline='middle';cx.fillText(t,p[0],p[1]);return}
-  if(tool==='poly'){
-   if(!poly.length){push();snap=cx.getImageData(0,0,W,H);poly=[p];return}
-   if(poly.length>2&&Math.hypot(p[0]-poly[0][0],p[1]-poly[0][1])<18){polyDraw(null,true);poly=[];return}
-   poly.push(p);polyDraw(p,false);return}
-  push();snap=cx.getImageData(0,0,W,H);st=p;drawing=true;lastPen=p;cv.setPointerCapture(e.pointerId);
- });
- cv.addEventListener('pointermove',e=>{
-  const p=canvasPos(cv,e);
-  if(tool==='poly'&&poly.length){polyDraw(p,false);return}
-  if(!drawing)return;
-  if(tool==='pen'){const o=opt();cx.beginPath();cx.moveTo(...lastPen);cx.lineTo(...p);cx.lineWidth=o.lw;cx.strokeStyle=o.c1;cx.lineCap='round';cx.stroke();lastPen=p;return}
-  cx.putImageData(snap,0,0);shape(st,p,e.shiftKey);
- });
- cv.addEventListener('pointerup',()=>{drawing=false});
- cv.addEventListener('dblclick',()=>{if(tool==='poly'&&poly.length>2){polyDraw(null,true);poly=[]}});
-}
-
-/* ===== қабаттар демосы (3-тақырып) ===== */
-{
- const cv=$('#lcv'),cx=cv.getContext('2d');
- let W=640,H=400,L=[],act=1,tool='move',sel=null,drag=null,cnt=1;const done=new Set();
- const pc=document.createElement('canvas');pc.width=pc.height=16;{const p=pc.getContext('2d');p.fillStyle='#fff';p.fillRect(0,0,16,16);p.fillStyle='#d4d4d4';p.fillRect(0,0,8,8);p.fillRect(8,8,8,8)}
- const pat=cx.createPattern(pc,'repeat');
- const mk=(name,draw)=>{const c=document.createElement('canvas');c.width=W;c.height=H;if(draw)draw(c.getContext('2d'));return{name,c,vis:true,op:255,x:0,y:0}};
- const hints={move:'Жылжыту: тінтуірмен тарт — белсенді қабаттың бүкіл мазмұны қозғалады.',brush:'Қылқалам: таңдалған түспен тек белсенді қабатта салады.',eraser:'Өшіргіш: белсенді қабатта өшіреді. Өшірілген жер мөлдір (шахматка) болады.',sel:'Ерекшелеу: тіктөртбұрышты созып, содан кейін «Ерекшелеу бойынша қию» батырмасын бас.'};
- function mission(m){if(done.has(m))return;done.add(m);const li=$(`#mis [data-m="${m}"]`);if(li)li.classList.add('done')}
- function reset(){W=640;H=400;cv.width=W;cv.height=H;cnt=1;sel=null;
-  L=[mk('Фон',x=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5cc6ff');g.addColorStop(1,'#d9f3ff');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#4cc25a';x.fillRect(0,300,W,100)}),
-     mk('Үй',x=>{x.lineWidth=4;x.strokeStyle='#5a2d0c';x.fillStyle='#f4a261';x.fillRect(120,190,170,130);x.strokeRect(120,190,170,130);x.fillStyle='#c0392b';x.beginPath();x.moveTo(105,195);x.lineTo(205,115);x.lineTo(305,195);x.closePath();x.fill();x.stroke();x.fillStyle='#bfe9ff';x.fillRect(140,220,50,45);x.strokeRect(140,220,50,45);x.fillStyle='#7a4a1f';x.fillRect(220,245,45,75)}),
-     mk('Күн',x=>{x.fillStyle='#ffd400';x.beginPath();x.arc(520,85,42,0,7);x.fill();x.strokeStyle='#ffb000';x.lineWidth=5;for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(520+Math.cos(a)*52,85+Math.sin(a)*52);x.lineTo(520+Math.cos(a)*70,85+Math.sin(a)*70);x.stroke()}})];
-  act=2;render();panel();}
- function render(){cx.clearRect(0,0,W,H);cx.fillStyle=pat;cx.fillRect(0,0,W,H);
-  L.forEach(l=>{if(!l.vis)return;cx.globalAlpha=l.op/255;cx.drawImage(l.c,l.x,l.y)});cx.globalAlpha=1;
-  if(sel&&sel.w>2&&sel.h>2){cx.save();cx.lineWidth=2;cx.setLineDash([8,6]);cx.strokeStyle='#000';cx.strokeRect(sel.x,sel.y,sel.w,sel.h);cx.strokeStyle='#fff';cx.lineDashOffset=7;cx.strokeRect(sel.x,sel.y,sel.w,sel.h);cx.restore()}}
- function panel(){const box=$('#lrows');box.innerHTML='';
-  for(let i=L.length-1;i>=0;i--){const l=L[i],row=document.createElement('div');row.className='lrow'+(i===act?' on':'');
-   const cb=document.createElement('input');cb.type='checkbox';cb.checked=l.vis;cb.setAttribute('aria-label','Қабатты көрсету '+l.name);
-   cb.addEventListener('click',e=>{e.stopPropagation();l.vis=cb.checked;if(!l.vis&&l.name==='Фон')mission('hide');render()});
-   const th=document.createElement('canvas');th.width=64;th.height=40;const t=th.getContext('2d');t.fillStyle=t.createPattern(pc,'repeat');t.fillRect(0,0,64,40);t.drawImage(l.c,l.x*64/W,l.y*40/H,l.c.width*64/W,l.c.height*40/H);
-   const nm=document.createElement('span');nm.textContent=l.name;
-   row.append(cb,th,nm);row.addEventListener('click',()=>{act=i;panel()});box.append(row)}
-  const a=L[act];$('#lname').value=a.name;$('#lop').value=a.op;$('#lopo').textContent=a.op;$('#lst').textContent=`Белсенді қабат: «${a.name}»`}
- const setTool=t=>{tool=t;$$('#lbar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#lhint').textContent=hints[t]};
- $('#lbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
- $('#ladd').onclick=()=>{L.splice(act+1,0,mk('Қабат '+(++cnt)));act++;mission('add0');setTool('brush');render();panel()};
- $('#ldup').onclick=()=>{const s=L[act],n=mk(s.name+' (көшірме)');n.c.getContext('2d').drawImage(s.c,0,0);n.x=s.x+20;n.y=s.y+20;n.op=s.op;L.splice(act+1,0,n);act++;render();panel()};
- $('#lup').onclick=()=>{if(act<L.length-1){[L[act],L[act+1]]=[L[act+1],L[act]];act++;mission('order');render();panel()}};
- $('#ldown').onclick=()=>{if(act>0){[L[act],L[act-1]]=[L[act-1],L[act]];act--;mission('order');render();panel()}};
- $('#ldel').onclick=()=>{if(L.length>1){L.splice(act,1);act=Math.max(0,act-1);render();panel()}};
- $('#lname').addEventListener('input',e=>{L[act].name=e.target.value||'Қабат';$('#lst').textContent=`Белсенді қабат: «${L[act].name}»`;const rows=$$('#lrows .lrow span');const r=rows[L.length-1-act];if(r)r.textContent=L[act].name});
- $('#lop').addEventListener('input',e=>{L[act].op=+e.target.value;$('#lopo').textContent=e.target.value;render()});
- $('#ldesel').onclick=()=>{sel=null;render()};
- $('#lreset').onclick=reset;
- $('#lcrop').onclick=()=>{if(!sel||sel.w<10||sel.h<10){$('#lhint').textContent='Алдымен «Ерекшелеу» құралымен аймақты белгіле.';setTool('sel');return}
-  const s={x:Math.round(Math.max(0,sel.x)),y:Math.round(Math.max(0,sel.y))};s.w=Math.round(Math.min(W,sel.x+sel.w)-s.x);s.h=Math.round(Math.min(H,sel.y+sel.h)-s.y);
-  L.forEach(l=>{const n=document.createElement('canvas');n.width=s.w;n.height=s.h;n.getContext('2d').drawImage(l.c,l.x-s.x,l.y-s.y);l.c=n;l.x=l.y=0});
-  W=s.w;H=s.h;cv.width=W;cv.height=H;sel=null;mission('crop');render();panel()};
- cv.addEventListener('pointerdown',e=>{const p=canvasPos(cv,e),l=L[act];cv.setPointerCapture(e.pointerId);
-  if(tool==='move')drag={p,x:l.x,y:l.y};
-  else if(tool==='sel'){drag={p};sel={x:p[0],y:p[1],w:0,h:0}}
-  else{drag={p};dab(p,p)}
- });
- function dab(a,b){const l=L[act],x=l.c.getContext('2d');x.save();x.lineCap='round';x.lineWidth=tool==='eraser'?34:18;x.strokeStyle=$('#lcol').value;x.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';x.beginPath();x.moveTo(a[0]-l.x,a[1]-l.y);x.lineTo(b[0]-l.x+.01,b[1]-l.y);x.stroke();x.restore();if(tool==='brush'&&/^Қабат/.test(l.name))mission('add');render()}
- cv.addEventListener('pointermove',e=>{if(!drag)return;const p=canvasPos(cv,e),l=L[act];
-  if(tool==='move'){l.x=drag.x+p[0]-drag.p[0];l.y=drag.y+p[1]-drag.p[1];render()}
-  else if(tool==='sel'){sel={x:Math.min(drag.p[0],p[0]),y:Math.min(drag.p[1],p[1]),w:Math.abs(p[0]-drag.p[0]),h:Math.abs(p[1]-drag.p[1])};render()}
-  else{dab(drag.p,p);drag.p=p}});
- cv.addEventListener('pointerup',()=>{if(drag&&tool==='move'&&L[act].name==='Күн'&&(L[act].x||L[act].y))mission('move');if(drag)panel();drag=null});
- reset();setTool('move');
-}
-
-/* ===== тесттер ===== */
-const Test=(()=>{
- const box=$('#tbox');let s=null;
- const mark=p=>p>=85?5:p>=65?4:p>=40?3:2;
- function menu(){s=null;box.innerHTML=`<p style="max-width:62ch">Тақырыпты таңда. Тестте 10 сұрақ бар, ал сұрақтар мен жауаптар әр жолы араласып отырады — көршіңде өз нұсқасы болады. Әр жауаптан кейін дұрыс-бұрыстығы мен кеңес бірден көрінеді.</p>
-  <div class="tname"><label for="tname">Аты-жөні</label><input id="tname" maxlength="40" placeholder="Мысалы, Айгерім С."></div>
-  <div class="tmenu">${[1,2,3].map(n=>`<a class="tcard" href="#test-${n}"><span class="tn">${n}-тақырып</span><b>${TOP[n].name}</b><small>${TOP[n].code} мақсаты · 10 сұрақ</small></a>`).join('')}</div>`;
-  const ti=$('#tname');ti.value=store.get('dig-tname','');ti.addEventListener('input',()=>store.set('dig-tname',ti.value))}
- function start(tp){s={tp,qs:shuffle(BANK[tp]).slice(0,10).map(a=>mkQ(a,tp)),i:0,ok:0,mist:[],locked:false};show()}
- function show(){const q=s.qs[s.i];s.locked=false;
-  box.innerHTML=`<div class="tq"><div class="tqh"><span>${s.tp}-тақырып · ${s.qs.length} сұрақтың ${s.i+1}-і</span><span>Дұрыс: ${s.ok}</span></div><div class="tbar"><i style="width:${s.i/s.qs.length*100}%"></i></div><h3 id="tqq"></h3><div class="topts"></div><div class="tex" hidden></div><button class="tbtn" hidden></button></div>`;
-  $('#tqq').textContent=q.q;
-  const o=$('.topts',box);q.opts.forEach((t,j)=>{const b=document.createElement('button');const sp=document.createElement('span');sp.textContent='АБВ'[j];b.append(sp,document.createTextNode(t));b.addEventListener('click',()=>answer(j));o.append(b)});
-  const nb=$('.tbtn',box);nb.textContent=s.i+1<s.qs.length?'Келесі →':'Нәтиже';nb.addEventListener('click',next)}
- function answer(j){if(s.locked)return;s.locked=true;const q=s.qs[s.i],bs=$$('.topts button',box);bs.forEach(b=>b.disabled=true);
-  const ok=j===q.correct;bs[q.correct].classList.add('ok');if(!ok){bs[j].classList.add('no');s.mist.push({q:q.q,your:q.opts[j],ok:q.opts[q.correct],e:q.e})}else s.ok++;
-  const ex=$('.tex',box);ex.hidden=false;ex.textContent=(ok?'Дұрыс! ':'Қате. Дұрыс жауап: «'+q.opts[q.correct]+'». ')+q.e;
-  const nb=$('.tbtn',box);nb.hidden=false;nb.focus({preventScroll:true})}
- function next(){if(s.i+1<s.qs.length){s.i++;show();box.scrollIntoView({block:'nearest'})}else result()}
- function result(){const n=s.qs.length,p=Math.round(s.ok/n*100),m=mark(p),name=store.get('dig-tname','').trim();
-  const d=new Date(),date=`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-  box.innerHTML=`<div class="tres"><div class="tqh" style="justify-content:center">${s.tp}-тақырып · ${TOP[s.tp].name}</div><p id="rname" style="font-weight:800;margin:10px 0 0"></p><div class="tmark">${m}</div><div class="big">${n} сұрақтан ${s.ok} · ${p}%</div><p style="color:var(--mute)">${date} · бағалау шкаласы: 85–100% — «5», 65–84% — «4», 40–64% — «3»</p><div class="tmist"></div><div class="tacts"><button class="tbtn" id="tagain">Жаңа нұсқа</button><a class="go alt" href="#test">Басқа тақырып</a><a class="go alt" href="#teoriya-${s.tp}">Теорияны қайталау</a></div></div>`;
-  $('#rname').textContent=name||'';
-  const tm=$('.tmist',box);if(s.mist.length){const h=document.createElement('b');h.textContent='Қателермен жұмыс';tm.append(h);s.mist.forEach(x=>{const d=document.createElement('div');d.textContent=`${x.q.replace(/\s*—$/,'')}: сенің жауабың «${x.your}». Дұрысы: «${x.ok}». ${x.e}`;tm.append(d)})}else{const d=document.createElement('p');d.style.textAlign='center';d.textContent='Бірде-бір қате жоқ — тамаша!';tm.append(d)}
-  $('#tagain').onclick=()=>start(s.tp)}
- addEventListener('keydown',e=>{if(!$('#v-test').classList.contains('on')||!s||e.target.closest('input'))return;
-  if(['1','2','3'].includes(e.key)&&!s.locked&&$('.topts',box)){answer(+e.key-1)}});
- return{open(tp){if(tp)start(tp);else menu()}};
-})();
-
-/* ============ ОЙЫН ============ */
-const LANES=[-2.6,0,2.6], LC=['#ff3b4e','#1fc96b','#2f6bff'], LCH=[0xff3b4e,0x1fc96b,0x2f6bff], SPAWN=130;
-let AC=null,muted=store.get('dig-mute',false);
-function snd(f,dur=.12,type='square',vol=.05,slide=0,delay=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
-const sfx={coin:()=>snd(988,.07,'square',.035,1480),jump:()=>snd(330,.15,'triangle',.06,660),ok:()=>{snd(523,.12,'square',.05,0,0);snd(659,.12,'square',.05,0,.09);snd(784,.22,'square',.05,0,.18)},bad:()=>snd(220,.4,'sawtooth',.06,70),hit:()=>snd(140,.3,'square',.07,50),pow:()=>{snd(600,.1,'triangle',.06,1200);snd(900,.15,'triangle',.05,1800,.08)},tick:()=>snd(660,.08,'square',.04),go:()=>snd(990,.3,'square',.05,1320)};
-
-const Game=(()=>{
- let R,S,C,rt,grid,player,parts=[],objs=[],pillars=[],st=null,raf=0,last=0,visible=false,ready=false,mode='full',CB={y:4.3,z:7.6,fov:60};
- const stage=$('#stage'),M={};
- const mat=(c,e=0,ei=.5,extra={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,emissive:e,emissiveIntensity:ei,roughness:.45,metalness:.1},extra));
- function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
- function fail(){$('#sErr').classList.add('on');$('#sStart').classList.remove('on');return false}
- function init(){
-  if(ready)return true;
-  if(!window.THREE)return fail();
-  try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return fail()}
-  R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));stage.prepend(R.domElement);
-  S=new THREE.Scene();S.background=new THREE.Color(0x070a1c);S.fog=new THREE.Fog(0x070a1c,45,150);
-  C=new THREE.PerspectiveCamera(62,16/9,.1,400);C.position.set(0,CB.y,CB.z);
-  S.add(new THREE.HemisphereLight(0xaabbff,0x1a1030,1.05));const dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(4,12,6);S.add(dl);
-  rt=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#121633';x.fillRect(0,0,w,h);LC.forEach((c,i)=>{x.fillStyle=c+'26';x.fillRect(i*w/3,0,w/3,h)});x.fillStyle='rgba(255,255,255,.75)';[w/3,2*w/3].forEach(X=>x.fillRect(X-2,0,4,h/2));x.fillStyle='#fff';x.fillRect(0,0,5,h);x.fillRect(w-5,0,5,h);x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,h-6,w,6)});
-  rt.wrapS=rt.wrapT=THREE.RepeatWrapping;rt.repeat.set(1,40);
-  const road=new THREE.Mesh(new THREE.PlaneGeometry(8.4,400),new THREE.MeshStandardMaterial({map:rt,roughness:.85}));road.rotation.x=-Math.PI/2;road.position.z=-180;S.add(road);
-  grid=new THREE.GridHelper(400,100,0x5a3ad0,0x241d66);grid.position.set(0,-.05,-150);S.add(grid);
-  [[-4.35,0x00e5ff],[4.35,0xff2bd6]].forEach(([x,c])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,400),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,.08,-180);S.add(m)});
-  const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<700;i++)sp.push(rnd(-160,160),rnd(8,90),rnd(-260,-60));sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.6})));
-  const pg=new THREE.BoxGeometry(1,1,1),pcl=[0xff3b4e,0x1fc96b,0x2f6bff,0x00aeef,0xec008c,0xffe100];
-  for(let i=0;i<46;i++){const m=new THREE.Mesh(pg,mat(pcl[i%6],pcl[i%6],.55));resetPillar(m,-rnd(0,200));pillars.push(m);S.add(m)}
-  M.coinG=new THREE.OctahedronGeometry(.36);M.coinM=LCH.map(c=>mat(c,c,.9));
-  M.tallG=new THREE.BoxGeometry(1.8,2.3,1);M.tallM=mat(0xff2d55,0xff0033,.55);M.edge=new THREE.LineBasicMaterial({color:0xffffff});M.tallE=new THREE.EdgesGeometry(M.tallG);
-  const stripe=canvasTex(128,64,(x,w,h)=>{x.fillStyle='#13151b';x.fillRect(0,0,w,h);x.fillStyle='#ffe100';for(let i=-h;i<w;i+=32){x.beginPath();x.moveTo(i,h);x.lineTo(i+16,h);x.lineTo(i+16+h,0);x.lineTo(i+h,0);x.fill()}});
-  M.lowG=new THREE.BoxGeometry(2,.8,.5);M.lowM=new THREE.MeshStandardMaterial({map:stripe,emissive:0x332a00,roughness:.5});
-  M.shG=new THREE.IcosahedronGeometry(.5,0);M.shM=mat(0x5fe6ff,0x00c8ff,.9,{wireframe:true});M.shIn=mat(0x9ff3ff,0x00c8ff,.7);M.shInG=new THREE.IcosahedronGeometry(.25,0);
-  M.x2G=new THREE.TorusGeometry(.38,.13,10,24);M.x2M=mat(0xffc400,0xff9900,.8,{metalness:.6});
-  M.postG=new THREE.BoxGeometry(.25,3.0,.25);M.postM=LCH.map(c=>mat(c,c,.8));
-  M.partG=new THREE.BoxGeometry(.2,.2,.2);
-  for(let i=0;i<90;i++){const m=new THREE.Mesh(M.partG,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));m.visible=false;S.add(m);parts.push({m,v:new THREE.Vector3(),life:0})}
-  buildPlayer();
-  new ResizeObserver(resize).observe(stage);resize();
-  ready=true;return true;
- }
- function resetPillar(m,z){const side=Math.random()<.5?-1:1;const h=rnd(1,9);m.scale.set(rnd(.8,2.2),h,rnd(.8,2.2));m.position.set(side*rnd(6.5,22),h/2-.1+(Math.random()<.25?rnd(2,6):0),z)}
- function buildPlayer(){
-  player=new THREE.Group();
-  const bodyM=mat(0xeaf2ff,0x334466,.35),headM=mat(0x7cf0ff,0x1aa5c4,.6),dark=mat(0x1b1f3a,0,0);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(1,1,.8),bodyM);body.position.y=1.15;player.add(body);
-  const head=new THREE.Mesh(new THREE.BoxGeometry(.85,.62,.72),headM);head.position.y=1.98;player.add(head);
-  LCH.forEach((c,i)=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.12),mat(c,c,1));p.position.set((i-1)*.28,1.2,.46);player.add(p)});
-  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.45),dark);ant.position.y=2.5;player.add(ant);
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,10,10),mat(0xff2bd6,0xff2bd6,1.2));bulb.position.y=2.75;player.add(bulb);
-  const lg=new THREE.BoxGeometry(.3,.62,.3);
-  [0,1].forEach(i=>{const p=new THREE.Group();p.position.set(i?.24:-.24,.65,0);const l=new THREE.Mesh(lg,dark);l.position.y=-.31;p.add(l);player.add(p);if(i)player.pR=p;else player.pL=p});
-  const ag=new THREE.BoxGeometry(.22,.6,.22);
-  [0,1].forEach(i=>{const p=new THREE.Group();p.position.set(i?.62:-.62,1.55,0);const a=new THREE.Mesh(ag,bodyM);a.position.y=-.28;p.add(a);player.add(p);if(i)player.aR=p;else player.aL=p});
-  const sh=new THREE.Mesh(new THREE.CircleGeometry(.75,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;S.add(sh);player.shadow=sh;
-  player.bubble=new THREE.Mesh(new THREE.SphereGeometry(1.45,18,14),new THREE.MeshBasicMaterial({color:0x5fe6ff,transparent:true,opacity:.22,wireframe:true}));player.bubble.position.y=1.3;player.bubble.visible=false;player.add(player.bubble);
-  S.add(player);
- }
- function resize(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);const a=w/h;
-  CB=a<.8?{y:6.4,z:12.5,fov:72}:a<1.3?{y:5.3,z:9.8,fov:66}:{y:4.3,z:7.6,fov:60};
-  C.aspect=a;C.position.z=CB.z;C.fov=CB.fov;C.updateProjectionMatrix()}
- function wrap(x,t,max){const ws=t.split(' '),out=[];let cur='';ws.forEach(w=>{const n=cur?cur+' '+w:w;if(x.measureText(n).width>max&&cur){out.push(cur);cur=w}else cur=n});if(cur)out.push(cur);return out}
- function labelTex(text,color){
-  return canvasTex(512,256,(x,w,h)=>{x.fillStyle='rgba(8,10,30,.92)';x.fillRect(0,0,w,h);x.lineWidth=18;x.strokeStyle=color;x.strokeRect(9,9,w-18,h-18);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
-   let fs=86,lines;do{x.font=`800 ${fs}px Nunito, sans-serif`;lines=wrap(x,text,w-60);fs-=4}while((lines.length>2||lines.some(l=>x.measureText(l).width>w-60))&&fs>28);
-   fs+=4;const lh=fs*1.1;lines.forEach((l,i)=>x.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*lh))});
- }
- function add(type,lane,z,y=0){
-  let m;
-  if(type==='coin'){m=new THREE.Mesh(M.coinG,M.coinM[(Math.random()*3)|0]);y=y||1.0}
-  else if(type==='tall'){m=new THREE.Mesh(M.tallG,M.tallM);m.add(new THREE.LineSegments(M.tallE,M.edge));y=1.15}
-  else if(type==='low'){m=new THREE.Mesh(M.lowG,M.lowM);y=.4}
-  else if(type==='shield'){m=new THREE.Mesh(M.shG,M.shM);m.add(new THREE.Mesh(M.shInG,M.shIn));y=1.2}
-  else{m=new THREE.Mesh(M.x2G,M.x2M);y=1.2}
-  m.position.set(LANES[lane],y,z);S.add(m);const o={m,t:type,lane,y,hit:false};objs.push(o);return o;
- }
- function spawnRow(){
-  const z=-SPAWN,r=Math.random(),hard=st.li>=2,lanes=shuffle([0,1,2]);
-  if(r<.3){add('tall',lanes[0],z);if(hard&&Math.random()<.5)add('tall',lanes[1],z);for(let i=0;i<4;i++)add('coin',lanes[2],z-i*2.2)}
-  else if(r<.52){add('low',lanes[0],z);if(st.li>0)add('low',lanes[1],z);add('coin',lanes[0],z,2.4);add('coin',lanes[2],z)}
-  else if(r<.74){const l=lanes[0];for(let i=0;i<5;i++)add('coin',l,z-i*2,1+Math.sin(i/4*Math.PI)*1.8);add('low',l,z-4);add('tall',lanes[1],z-2)}
-  else if(r<.86&&st.li>0){add('low',lanes[0],z);add('low',lanes[1],z);add('low',lanes[2],z);add('coin',lanes[1],z,2.4)}
-  else{add(Math.random()<.5?'shield':'x2',lanes[0],z);add('tall',lanes[1],z);for(let i=0;i<3;i++)add('coin',lanes[2],z-i*2.2)}
-  st.toNext=rnd(14,19)*(st.speed/20);
- }
- function spawnGate(){
-  const q=st.queue[st.qi];
-  objs=objs.filter(o=>{if(o.t==='tall'||o.t==='low'||o.m.position.z< -60){S.remove(o.m);return false}return true});
-  const g=new THREE.Group();g.position.z=-60;
-  q.opts.forEach((t,i)=>{const x=LANES[i];
-   [-1.05,1.05].forEach(dx=>{const p=new THREE.Mesh(M.postG,M.postM[i]);p.position.set(x+dx,1.5,0);g.add(p)});
-   const board=new THREE.Mesh(new THREE.PlaneGeometry(2.45,1.22),new THREE.MeshBasicMaterial({map:labelTex(t,LC[i])}));board.position.set(x,3.55,0);g.add(board);
-   const cur=new THREE.Mesh(new THREE.PlaneGeometry(2.0,2.9),new THREE.MeshBasicMaterial({color:LCH[i],transparent:true,opacity:.16,side:THREE.DoubleSide}));cur.position.set(x,1.45,0);g.add(cur);
-  });
-  S.add(g);st.gate={g,correct:q.correct,opts:q.opts,q,done:false};
-  $('#qmeta').textContent=`${st.queue.length} сұрақтың ${st.qi+1}-і · ${q.topic}-тақырып`;
-  $('#qtext').textContent=q.q;
-  const qo=$('#qopts');qo.innerHTML='';q.opts.forEach((t,i)=>{const d=document.createElement('div');d.style.background=LC[i];d.textContent=t;d.addEventListener('click',e=>{e.stopPropagation();if(st&&(st.state==='question'||st.state==='run'))move(i-st.lane)});qo.append(d)});
-  $('#qpanel').classList.add('on','ask');markLane();sfx.tick();
-  st.state='question';
- }
- function markLane(){$$('#qopts div').forEach((d,i)=>d.classList.toggle('sel',!!st&&i===st.lane))}
- function go(){if(!st||st.state!=='question')return;st.state='run';$('#qpanel').classList.remove('ask');last=0;sfx.go();pop('АЛҒА!','small','#ffe100')}
- function burst(x,y,z,color,n=16,spd=7){let k=0;for(const p of parts){if(p.life>0)continue;p.m.visible=true;p.m.position.set(x,y,z);p.m.material.color.set(color);p.m.material.opacity=1;p.v.set(rnd(-1,1)*spd,rnd(.2,1.4)*spd,rnd(-1,1)*spd);p.life=rnd(.5,.9);if(++k>=n)break}}
- function pop(text,cls='',color='#fff'){const d=document.createElement('div');d.className='pop '+cls;d.textContent=text;d.style.color=color;$('#fx').append(d);d.addEventListener('animationend',()=>d.remove())}
- function flash(c){const f=$('#flash');f.style.background=c;f.style.transition='none';f.style.opacity=.45;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .45s';f.style.opacity=0}))}
- const heart=on=>`<svg viewBox="0 0 7 6"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" fill="${on?'#ff3b4e':'rgba(255,255,255,.18)'}"/></svg>`;
- const mult=()=>1+Math.min(st.combo,4)*.5;
- function hud(){
-  $('#hScore').textContent=st.score;$('#hearts').innerHTML=[0,1,2].map(i=>heart(i<st.lives)).join('');
-  $('#hCombo').textContent='×'+mult().toFixed(1).replace('.0','');
-  const lv=st.levels[Math.min(st.li,st.levels.length-1)];$('#hLvlName').textContent=lv.name;$('#hLvl').textContent=`${Math.min(st.li+1,st.levels.length)}/${st.levels.length}`;
-  $('#hProg').style.width=(st.qi/st.queue.length*100)+'%';
-  $('#pw').innerHTML=(st.shield?'<span style="background:#5fe6ff;color:#06121a">ҚАЛҚАН</span>':'')+(st.x2>0?`<span style="background:#ffc400;color:#06121a">×2 · ${Math.ceil(st.x2)}с</span>`:'');
- }
- function addScore(v){st.score+=Math.round(v*(st.x2>0?2:1))}
- function build(){
-  const P={1:shuffle(T1).map(a=>mkQ(a,1)),2:shuffle(T2).map(a=>mkQ(a,2)),3:shuffle(T3).map(a=>mkQ(a,3))};
-  if(mode==='full')return{levels:[{name:'1-деңгей · Графика және түс',n:5,speed:15},{name:'2-деңгей · Фигуралар және мәтін',n:5,speed:17.5},{name:'3-деңгей · Қабаттар және өңдеу',n:5,speed:20},{name:'Финал · Барлық тақырыптар',n:6,speed:23}],
-   queue:[...P[1].slice(0,5),...P[2].slice(0,5),...P[3].slice(0,5),...shuffle([...P[1].slice(5,7),...P[2].slice(5,7),...P[3].slice(5,7)])]};
-  const t=+mode.slice(1);return{levels:[{name:`${t}-тақырып · Ширату`,n:5,speed:15},{name:`${t}-тақырып · Жылдамдау`,n:5,speed:19},{name:`${t}-тақырып · Турбо`,n:5,speed:23}],queue:P[t].slice(0,15)};
- }
- function clearWorld(){objs.forEach(o=>S.remove(o.m));objs=[];if(st&&st.gate)S.remove(st.gate.g);$('#qpanel').classList.remove('on','ask')}
- function start(){
-  if(!init())return;
-  if(document.activeElement)document.activeElement.blur();
-  clearWorld();
-  const b=build();
-  st={state:'count',count:3.6,lastCount:4,levels:b.levels,queue:b.queue,li:0,qi:0,lq:0,lt:0,score:0,lives:3,combo:0,best:0,correct:0,mist:[],lane:1,py:0,vy:0,jumping:false,speed:b.levels[0].speed,dist:0,toNext:20,qWait:60,gate:null,shield:false,x2:0,inv:0,shake:0,phase:0,name:($('#pname').value.trim()||'Ойыншы').slice(0,18)};
-  store.set('dig-name',st.name);
-  player.position.set(0,0,0);player.bubble.visible=false;
-  $$('.screen').forEach(s=>s.classList.remove('on'));hud();
-  if(matchMedia('(max-width:600px)').matches)stage.scrollIntoView({block:'center'});
-  pop(st.levels[0].name,'big','#ffe100');
- }
- function move(dir){if(!st||(st.state!=='run'&&st.state!=='question'))return;const n=Math.max(0,Math.min(2,st.lane+dir));if(n!==st.lane){st.lane=n;snd(520+n*120,.05,'triangle',.03);markLane()}}
- function jump(){if(!st||st.state!=='run'||st.jumping)return;st.jumping=true;st.vy=11.5;sfx.jump()}
- function hurt(){
-  if(st.inv>0)return;
-  if(st.shield){st.shield=false;player.bubble.visible=false;st.inv=.8;burst(player.position.x,1.3,0,0x5fe6ff,24);pop('Қалқан құтқарды!','small','#5fe6ff');sfx.pow();hud();return}
-  st.lives--;st.combo=0;st.inv=1.6;st.shake=.7;flash('#ff0033');sfx.hit();burst(player.position.x,1.2,0,0xff3b4e,22);hud();
-  if(st.lives<=0)end(false);
- }
- function resolveGate(){
-  const g=st.gate;g.done=true;const px=player.position.x;let lane=0,bd=99;LANES.forEach((x,i)=>{const d=Math.abs(px-x);if(d<bd){bd=d;lane=i}});
-  if(lane===g.correct){st.combo++;st.best=Math.max(st.best,st.combo);st.correct++;addScore(100*mult());sfx.ok();flash('#1fc96b');burst(LANES[lane],1.6,-.5,0x1fc96b,40,9);burst(LANES[lane],1.6,-.5,0xffe100,20,6);pop(st.combo>1?`Дұрыс! Комбо ${st.combo}`:'Дұрыс! +100','','#7dff9f');st.speed+=.4}
-  else{st.mist.push({q:g.q.q,your:g.opts[lane],ok:g.opts[g.correct],e:g.q.e});st.combo=0;sfx.bad();pop('Жауабы: '+g.opts[g.correct],'small','#ffb3bb');
-   st.lives--;st.inv=1.2;st.shake=.6;flash('#ff0033');burst(LANES[lane],1.5,-.5,0xff3b4e,30)}
-  setTimeout(()=>$('#qpanel').classList.remove('on'),350);
-  st.qi++;st.lq++;st.qWait=85;hud();
-  if(st.lives<=0){end(false);return}
-  if(st.lq>=st.levels[st.li].n){st.li++;st.lq=0;st.lt=0;
-   if(st.li>=st.levels.length){st.qWait=1e9;setTimeout(()=>{if(st&&st.state==='run')end(true)},900);return}
-   st.speed=st.levels[st.li].speed;st.qWait=70;setTimeout(()=>{if(st&&st.levels[st.li]){pop(st.levels[st.li].name,'big','#ffe100');sfx.go()}},700);hud()}
- }
- function runPose(dt){
-  const tx=LANES[st.lane];player.position.x+=(tx-player.position.x)*Math.min(1,dt*14);player.rotation.z=(player.position.x-tx)*.12;
-  player.shadow.position.x=player.position.x;
-  C.position.x+=(player.position.x*.45-C.position.x)*Math.min(1,dt*5);
- }
- function step(dt){
-  if(st.state==='count'){st.count-=dt;const c=Math.ceil(st.count);if(c!==st.lastCount&&c>0&&c<=3){st.lastCount=c;pop(String(c),'big','#fff');sfx.tick()}if(st.count<=0){st.state='run';pop('АЛҒА!','big','#ff2bd6');sfx.go()}idle(dt);return}
-  const lv=st.levels[Math.min(st.li,st.levels.length-1)];st.lt+=dt;
-  st.speed=Math.max(st.speed,Math.min(lv.speed+st.lt*.06,lv.speed+4));
-  const d=st.speed*dt;st.dist+=d;rt.offset.y+=d/10;grid.position.z=-150+(st.dist%4);
-  pillars.forEach(m=>{m.position.z+=d;if(m.position.z>12)resetPillar(m,-200)});
-  runPose(dt);
-  if(st.jumping){st.vy-=32*dt;st.py+=st.vy*dt;if(st.py<=0){st.py=0;st.jumping=false;burst(player.position.x,.1,0,0x8fa0ff,8,3)}}
-  player.position.y=st.py;st.phase+=dt*st.speed*.55;const sw=Math.sin(st.phase)*.9;
-  player.pL.rotation.x=st.jumping?-.9:sw;player.pR.rotation.x=st.jumping?-.9:-sw;player.aL.rotation.x=-sw*.8;player.aR.rotation.x=sw*.8;
-  player.shadow.scale.setScalar(Math.max(.4,1-st.py*.15));
-  if(st.inv>0){st.inv-=dt;player.visible=st.inv<=0||Math.floor(st.inv*12)%2===0}else player.visible=true;
-  if(st.x2>0){const before=Math.ceil(st.x2);st.x2-=dt;if(Math.ceil(st.x2)!==before)hud()}
-  player.bubble.rotation.y+=dt*2;
-  if(!st.gate){st.qWait-=d;if(st.qWait<=0&&st.qi<st.queue.length){spawnGate();return}}
-  st.toNext-=d;if(st.toNext<=0){if(st.gate&&!st.gate.done)st.toNext=5;else spawnRow()}
-  const px=player.position.x,py=st.py;
-  for(let i=objs.length-1;i>=0;i--){const o=objs[i],m=o.m;m.position.z+=d;const z=m.position.z;
-   if(o.t==='coin')m.rotation.y+=dt*4;else if(o.t==='shield'||o.t==='x2'){m.rotation.y+=dt*3;m.rotation.x+=dt*1.5;m.position.y=o.y+Math.sin(st.dist*.3+i)*.2}else if(o.t==='tall')m.material.emissiveIntensity=.45+Math.sin(st.dist*.4)*.25;
-   if(!o.hit&&Math.abs(z)<.85){const dx=Math.abs(px-LANES[o.lane]);
-    if(o.t==='coin'&&dx<1.1&&Math.abs(py+1-o.y)<1.3){S.remove(m);objs.splice(i,1);addScore(10*mult());sfx.coin();burst(m.position.x,o.y,0,m.material.color.getHex(),6,4);hud();continue}
-    if(o.t==='tall'&&dx<1.25){o.hit=true;hurt()}
-    if(o.t==='low'&&dx<1.25&&py<.82){o.hit=true;hurt()}
-    if((o.t==='shield'||o.t==='x2')&&dx<1.2){S.remove(m);objs.splice(i,1);sfx.pow();burst(m.position.x,1.2,0,o.t==='x2'?0xffc400:0x5fe6ff,26,6);
-     if(o.t==='shield'){st.shield=true;player.bubble.visible=true;pop('ҚАЛҚАН!','small','#5fe6ff')}else{st.x2=8;pop('×2 ҰПАЙ!','small','#ffc400')}hud();continue}
-   }
-   if(z>9){S.remove(m);objs.splice(i,1)}
+/* ===================== РИНГ (анимация) ===================== */
+class Ring{
+ constructor(cv,opt={}){this.cv=cv;this.ctx=cv.getContext('2d');this.opt=opt;this.t=0;this.floats=[];this.reset(opt.style||'white');this.resize();}
+ resize(){const r=this.cv.parentElement.getBoundingClientRect();const s=Math.max(160,Math.floor(Math.min(r.width,r.height)));const d=window.devicePixelRatio||1;this.cv.style.width=s+'px';this.cv.style.height=s+'px';this.cv.width=s*d;this.cv.height=s*d;this.S=s;this.dpr=d}
+ reset(style){this.style=style;this.kegli=[];const off=Math.random()*TAU,pal=['#e63946','#f4a261','#ffd60a','#2a9d8f','#3a86ff','#8338ec','#ff006e','#06d6a0'];
+  for(let i=0;i<8;i++)this.kegli.push({ang:off+i*TAU/8,r:.63,state:'stand',alpha:1,shake:0,spin:0,col:pal[i],vr:0});
+  this.robot={d:0,a:-Math.PI/2,mv:0,wheel:0};this.phase='idle';this.target=null;this.flash=0;this.pingT=0;this.floats=[];if(this.opt.auto){this.waitT=.8;this.phase='autowait'}}
+ snd(n,...a){if(!this.opt.silent)Snd[n](...a)}
+ next(){const a=this.robot.a;let best=null,bd=1e9;for(const k of this.kegli){if(k.state!=='stand')continue;let d=((k.ang-a)%TAU+TAU)%TAU;if(d<.02)d=0;if(d<bd){bd=d;best=k}}return best}
+ scanTo(k){this.target=k;this.phase='scan';this.pingT=0}
+ push(cb){this.cb=cb;this.robot.mv=this.target.ang;this.phase='push';this.snd('motor',true)}
+ miss(cb){this.cb=cb;this.target.shake=.9;this.phase='miss'}
+ done(v){const cb=this.cb;this.cb=null;cb&&cb(v)}
+ pos(){const R=this.robot;return{x:Math.cos(R.mv)*R.d,y:Math.sin(R.mv)*R.d}}
+ sensors(){const R=this.robot,p=this.pos(),fx=p.x+Math.cos(R.a)*.2,fy=p.y+Math.sin(R.a)*.2;const black=Math.hypot(fx,fy)>=.895||this.flash>0;let us=null;
+  for(const k of this.kegli){if(k.state!=='stand'&&k.state!=='pushed'&&k.state!=='stay')continue;const kx=Math.cos(k.ang)*k.r,ky=Math.sin(k.ang)*k.r;const ang=Math.atan2(ky-fy,kx-fx);if(Math.abs(norm(ang-R.a))<.16){const d=Math.max(0,Math.hypot(kx-fx,ky-fy)-.07)*50;if(us===null||d<us)us=d}}
+  return{us,black}}
+ update(dt){this.t+=dt;if(this.flash>0)this.flash-=dt;const R=this.robot,k=this.target;
+  switch(this.phase){
+   case 'autowait':this.waitT-=dt;if(this.waitT<=0){const n=this.next();if(n)this.scanTo(n);else{this.reset(this.style)}}break;
+   case 'scan':{const diff=norm(k.ang-R.a),sp=2.3*dt;R.wheel+=sp*.4;if(Math.abs(diff)<=sp){R.a=k.ang;this.phase='found';this.foundT=0;this.snd('found');this.opt.onFound&&this.opt.onFound(k)}else R.a+=Math.sign(diff)*sp;
+    this.pingT-=dt;if(this.pingT<=0){this.pingT=.45;this.snd('ping')}}break;
+   case 'found':this.foundT+=dt;if(this.opt.auto&&this.foundT>.45)this.push(()=>{this.waitT=.35;this.phase='autowait'});break;
+   case 'push':{R.d+=.56*dt;R.wheel+=.56*dt;const front=R.d+.2;if(k.state==='stand'&&front+.07>=k.r)k.state='pushed';if(k.state==='pushed')k.r=front+.072;
+    if(front>=.9){R.d=.7;k.r=.972;k.state='fly';k.vr=.75;this.flash=.75;this.snd('line');this.snd('clank');this.phase='pause';this.pauseT=.4}}break;
+   case 'pause':this.pauseT-=dt;if(this.pauseT<=0)this.phase='back';break;
+   case 'back':R.d-=.62*dt;R.wheel-=.62*dt;if(R.d<=0){R.d=0;this.phase='idle';this.snd('motor',false);this.done(true)}break;
+   case 'miss':k.shake-=dt;if(k.shake<=0){k.shake=0;k.state='stay';this.phase='idle';this.done(false)}break;
   }
-  if(st.state==='end')return;
-  if(st.gate){const g=st.gate;g.g.position.z+=d;$('#qbar').style.width=Math.min(100,(1+g.g.position.z/60)*100)+'%';
-   if(!g.done&&g.g.position.z>=0)resolveGate();
-   if(st.gate&&st.gate.g.position.z>10){S.remove(st.gate.g);st.gate=null}}
-  partsStep(dt);
-  let sx=0,sy=0;if(st.shake>0){st.shake-=dt*1.6;sx=rnd(-1,1)*st.shake*.5;sy=rnd(-1,1)*st.shake*.5}
-  C.position.y=CB.y+st.py*.25+sy;const fov=CB.fov+(st.speed-15)*.5;if(Math.abs(C.fov-fov)>.05){C.fov=fov;C.updateProjectionMatrix()}
-  C.lookAt(C.position.x*.6+sx,1.2,-12);
- }
- function askStep(dt){runPose(dt);player.position.y=0;player.visible=true;const t=performance.now()/1000;player.pL.rotation.x=Math.sin(t*3)*.15;player.pR.rotation.x=-Math.sin(t*3)*.15;partsStep(dt);C.position.y=CB.y;C.lookAt(C.position.x*.6,1.2,-12)}
- function partsStep(dt){for(const p of parts){if(p.life<=0)continue;p.life-=dt;p.v.y-=18*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=dt*6;p.m.material.opacity=Math.max(0,p.life*1.4);if(p.life<=0)p.m.visible=false}}
- function idle(dt){const d=6*dt;rt.offset.y+=d/10;pillars.forEach(m=>{m.position.z+=d;if(m.position.z>12)resetPillar(m,-200)});const t=performance.now()/1000;player.position.y=Math.abs(Math.sin(t*3))*.15;player.pL.rotation.x=Math.sin(t*6)*.5;player.pR.rotation.x=-Math.sin(t*6)*.5;player.aL.rotation.x=-Math.sin(t*6)*.4;player.aR.rotation.x=Math.sin(t*6)*.4;partsStep(dt);C.position.x+=(0-C.position.x)*Math.min(1,dt*3);C.position.y=CB.y;C.lookAt(0,1.2,-12)}
- function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,last?(t-last)/1000:0);last=t;
-  if(st&&(st.state==='run'||st.state==='count'))step(dt);else if(st&&st.state==='question')askStep(dt);else if(!st||st.state!=='pause')idle(dt);R.render(S,C)}
- function end(win){
-  if(st.state==='end')return;st.state='end';$('#qpanel').classList.remove('on','ask');
-  const total=st.qi||1,acc=st.correct/total;const stars=win?(acc>=.9?3:acc>=.7?2:1):(acc>=.7?1:0);
-  if(win)addScore(st.lives*150);
-  $('#eTitle').textContent=win?'Мәре! Тамаша жүгіріс':'Жүгіріс аяқталды';
-  $('#eStars').innerHTML=[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">★</span>`).join('');
-  $('#eScore').textContent=st.score+' ұпай';
-  $('#eStat').textContent=`Дұрыс жауаптар: ${st.qi}-ден ${st.correct} · үздік комбо: ${st.best}`+(win?` · жүректер үшін бонус: +${st.lives*150}`:'');
-  const me=$('#eMist');me.innerHTML='';
-  if(st.mist.length){const h=document.createElement('p');h.innerHTML='<b>Қателермен жұмыс</b>';me.append(h);st.mist.forEach(m=>{const p=document.createElement('p');p.textContent=`${m.q.replace(/\s*—$/,'')}: сен «${m.your}» таңдадың, дұрысы: «${m.ok}». ${m.e}`;me.append(p)})}
-  else me.textContent=win?'Бірде-бір қате жоқ — сен цифрлық кескіндердің нағыз шеберісің!':'Жауаптарда қате жоқ, бірақ кедергілер қиын болды. Тағы бір рет байқап көр!';
-  const recs=store.get('dig-recs2',[]);recs.push({n:st.name,s:st.score,m:mode});recs.sort((a,b)=>b.s-a.s);store.set('dig-recs2',recs.slice(0,8));renderRecs();
-  setTimeout(()=>$('#sEnd').classList.add('on'),win?400:900);
- }
- const MN={full:'барлық тақырыптар',t1:'1-тақырып',t2:'2-тақырып',t3:'3-тақырып'};
- function renderRecs(){const r=store.get('dig-recs2',[]);const el=$('#recs');el.innerHTML='';if(!r.length)return;const h=document.createElement('b');h.textContent='Осы құрылғыдағы рекордтар';const ol=document.createElement('ol');r.slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=`${x.n} — ${x.s} (${MN[x.m]||''})`;ol.append(li)});el.append(h,ol)}
- function pause(on){if(!st||st.state==='end')return;if(on&&['run','count','question'].includes(st.state)){st.prev=st.state;st.state='pause';$('#sPause').classList.add('on')}else if(!on&&st.state==='pause'){st.state=st.prev||'run';$('#sPause').classList.remove('on');last=0}}
- addEventListener('keydown',e=>{if(!visible||!st)return;if(e.target.closest&&e.target.closest('input'))return;const k=e.code;
-  if(k==='ArrowLeft'||k==='KeyA'){move(-1);e.preventDefault()}
-  else if(k==='ArrowRight'||k==='KeyD'){move(1);e.preventDefault()}
-  else if(k==='Space'||k==='Enter'||k==='ArrowUp'||k==='KeyW'){e.preventDefault();if(st.state==='question'){if(k!=='KeyW')go()}else jump()}
-  else if(k==='Digit1'||k==='Digit2'||k==='Digit3'){if(st.state==='question')move(+k.slice(5)-1-st.lane)}
-  else if(k==='KeyP'||k==='Escape')pause(st.state!=='pause')});
- addEventListener('keyup',e=>{if(visible&&st&&e.code==='Space')e.preventDefault()});
- let sx0=null,sy0=null;
- stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,.screen.on,#qpanel'))return;sx0=e.clientX;sy0=e.clientY});
- stage.addEventListener('pointerup',e=>{if(sx0===null)return;const dx=e.clientX-sx0,dy=e.clientY-sy0;sx0=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<-30)jump();else if(e.pointerType!=='mouse'&&Math.abs(dx)<10&&Math.abs(dy)<10&&st&&st.state==='run')jump()});
- $$('.tl button,.tr button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const k=b.dataset.k;if(k==='L')move(-1);else if(k==='R')move(1);else if(st&&st.state==='question')go();else jump()}));
- $('#bGo').addEventListener('click',e=>{e.stopPropagation();go()});
- $('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
- $('#bStart').onclick=()=>{snd(1,.01,'sine',.0001);start()};
- $('#bAgain').onclick=()=>{$('#sEnd').classList.remove('on');clearWorld();st=null;$('#sStart').classList.add('on')};
- $('#bPause').onclick=()=>pause(true);$('#bResume').onclick=()=>pause(false);
- $('#bQuit').onclick=()=>{$('#sPause').classList.remove('on');clearWorld();st=null;$('#sStart').classList.add('on')};
- const mb=$('#bMute');const setM=()=>{mb.style.opacity=muted?.4:1;mb.title=muted?'Дыбыс өшірулі':'Дыбыс қосулы'};setM();mb.onclick=()=>{muted=!muted;store.set('dig-mute',muted);setM()};
- $('#bFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{});else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen()}catch(e){}};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
- $('#pname').value=store.get('dig-name','');renderRecs();
- return{show(){visible=true;if(init()&&!raf){last=0;resize();raf=requestAnimationFrame(loop)}},hide(){visible=false;pause(true);if(raf){cancelAnimationFrame(raf);raf=0}}};
-})();
+  for(const q of this.kegli){if(q.state!=='fly')continue;q.r+=q.vr*dt;q.vr*=Math.pow(.3,dt);q.spin+=dt*4;
+   if(q.r>1.1&&!q.scored){q.scored=1;this.floats.push({x:Math.cos(q.ang)*1.12,y:Math.sin(q.ang)*1.12,txt:'+1',col:'#16a34a',life:1.3})}
+   if(q.r>1.12){q.alpha-=dt*1.4;if(q.alpha<=0){q.alpha=0;q.state='out'}}}
+  this.floats=this.floats.filter(f=>(f.life-=dt)>0)}
+ kc(k){if(this.style==='rainbow')return[k.col,shade(k.col,.55)];return{silver:['#c9cfd6','#6f7884'],white:['#f4f6f9','#a7b0bc'],orange:['#ff9f43','#a84f00']}[this.style]}
+ drawKegel(c,k){if(k.state==='out')return;let x=Math.cos(k.ang)*k.r,y=Math.sin(k.ang)*k.r;if(k.shake>0)x+=Math.sin(this.t*55)*.014;
+  c.save();c.globalAlpha=Math.max(0,k.alpha);c.translate(x,y);
+  if(this.phase==='found'&&k===this.target){c.strokeStyle=`rgba(255,190,0,${.55+.45*Math.sin(this.t*8)})`;c.lineWidth=.016;c.beginPath();c.arc(0,0,.1+.012*Math.sin(this.t*8),0,TAU);c.stroke()}
+  c.rotate(k.spin);const r=.07;c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.arc(.018,.024,r,0,TAU);c.fill();
+  const[c1,c2]=this.kc(k),g=c.createRadialGradient(-.025,-.028,.004,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.3,c1);g.addColorStop(1,c2);
+  c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.005;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.006;c.beginPath();c.arc(0,0,r*.78,0,TAU);c.stroke();
+  c.fillStyle='#d9dde2';c.beginPath();c.ellipse(.02,0,.022,.013,0,0,TAU);c.fill();c.fillStyle='#4b4f56';c.beginPath();c.ellipse(.03,0,.011,.006,0,0,TAU);c.fill();
+  if(k.state==='stay'){c.rotate(-k.spin);c.strokeStyle='#ef4444';c.lineWidth=.014;c.beginPath();c.arc(0,0,r+.016,0,TAU);c.stroke();c.lineWidth=.016;c.beginPath();c.moveTo(-.03,-.03);c.lineTo(.03,.03);c.moveTo(.03,-.03);c.lineTo(-.03,.03);c.stroke()}
+  c.restore()}
+ drawRobot(c){const R=this.robot,p=this.pos(),scanning=this.phase==='scan'||this.phase==='found'||this.opt.auto;
+  c.save();c.translate(p.x,p.y);c.rotate(R.a);
+  // ультрадыбыс сәулесі
+  if(this.phase==='scan'||this.phase==='found'){c.fillStyle='rgba(255,70,70,.08)';c.beginPath();c.moveTo(.2,0);c.arc(.2,0,.62,-.22,.22);c.closePath();c.fill();
+   for(let i=0;i<3;i++){const rr2=((this.t*.9+i/3)%1)*.6+.03;c.strokeStyle=`rgba(255,60,60,${.85*(1-rr2/.63)})`;c.lineWidth=.012;c.beginPath();c.arc(.2,0,rr2,-.22,.22);c.stroke()}}
+  c.fillStyle='rgba(0,0,0,.25)';rr(c,-.17,-.215,.41,.46,.05);c.fill();
+  for(const s of[-1,1]){const y=s*.19;c.fillStyle='#1b1b1f';rr(c,-.13,y-.042,.21,.084,.028);c.fill();c.strokeStyle='#3d3d46';c.lineWidth=.008;const off=((R.wheel*1.4)%.03+.03)%.03;for(let x=-.12+off;x<.075;x+=.03){c.beginPath();c.moveTo(x,y-.038);c.lineTo(x,y+.038);c.stroke()}}
+  let g=c.createLinearGradient(0,-.16,0,.16);g.addColorStop(0,'#eef1f5');g.addColorStop(1,'#b3bcc8');c.fillStyle=g;rr(c,-.19,-.15,.36,.3,.04);c.fill();c.strokeStyle='#7e8897';c.lineWidth=.006;c.stroke();
+  c.fillStyle='#f7f8fa';rr(c,-.17,-.115,.25,.23,.03);c.fill();c.strokeStyle='#9aa3b0';c.stroke();
+  c.fillStyle='#3a3f47';rr(c,-.02,-.075,.09,.15,.012);c.fill();c.fillStyle='#a9c19a';rr(c,-.012,-.065,.074,.13,.008);c.fill();
+  c.fillStyle='#5b616b';rr(c,-.135,-.04,.07,.08,.012);c.fill();c.fillStyle='#2b2f35';rr(c,-.115,-.018,.03,.036,.006);c.fill();
+  c.fillStyle='#6b7280';rr(c,.11,-.135,.05,.27,.012);c.fill();
+  // түс датчигі (алдыңғы астыңғы жағында)
+  c.fillStyle='#2b2d33';rr(c,.17,-.035,.055,.07,.012);c.fill();
+  const gl=this.flash>0?.9:.55;c.fillStyle=`rgba(255,40,40,${gl})`;c.beginPath();c.arc(.212,0,this.flash>0?.022:.014,0,TAU);c.fill();
+  // ультрадыбыс
+  c.fillStyle='#2b2d33';rr(c,.15,-.135,.05,.27,.016);c.fill();
+  for(const s of[-1,1]){c.fillStyle='#0d0d10';c.beginPath();c.arc(.178,s*.068,.045,0,TAU);c.fill();c.fillStyle=scanning?`rgba(255,45,45,${.7+.3*Math.sin(this.t*10)})`:'#7a1d1d';c.beginPath();c.arc(.178,s*.068,.024,0,TAU);c.fill()}
+  c.restore()}
+ draw(){if(!this.S||this.S<10)this.resize();const c=this.ctx,S=this.S,U=S*.43;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,S,S);
+  let g=c.createRadialGradient(S/2,S/2,S*.1,S/2,S/2,S*.75);g.addColorStop(0,'#dfe5ee');g.addColorStop(1,'#93a0b6');c.fillStyle=g;rr(c,0,0,S,S,22);c.fill();
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;for(let i=1;i<6;i++){c.beginPath();c.moveTo(S*i/6,0);c.lineTo(S*i/6,S);c.moveTo(0,S*i/6);c.lineTo(S,S*i/6);c.stroke()}
+  c.save();c.translate(S/2,S/2);c.scale(U,U);
+  c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=S*.035;c.shadowOffsetY=S*.012;c.fillStyle='#121418';c.beginPath();c.arc(0,0,1,0,TAU);c.fill();c.shadowColor='transparent';
+  g=c.createRadialGradient(-.2,-.25,.05,0,0,.9);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e4e8ee');c.fillStyle=g;c.beginPath();c.arc(0,0,.9,0,TAU);c.fill();
+  c.strokeStyle='#d33';c.lineWidth=.008;c.beginPath();c.moveTo(-.05,0);c.lineTo(.05,0);c.moveTo(0,-.05);c.lineTo(0,.05);c.stroke();
+  for(const k of this.kegli)if(k.state!=='fly')this.drawKegel(c,k);
+  this.drawRobot(c);
+  for(const k of this.kegli)if(k.state==='fly')this.drawKegel(c,k);
+  c.restore();
+  c.textAlign='center';c.textBaseline='middle';
+  for(const f of this.floats){c.globalAlpha=Math.min(1,f.life*1.5);c.font=`900 ${Math.round(S*.06)}px Segoe UI,Arial`;c.fillStyle=f.col;c.strokeStyle='#fff';c.lineWidth=4;const yy=S/2+f.y*U-(1.3-f.life)*S*.06;c.strokeText(f.txt,S/2+f.x*U,yy);c.fillText(f.txt,S/2+f.x*U,yy)}
+  c.globalAlpha=1;
+  if(this.flash>0&&!this.opt.auto){const p=this.pos(),R=this.robot;const x=S/2+(p.x+Math.cos(R.a)*.2)*U,y=S/2+(p.y+Math.sin(R.a)*.2)*U-S*.09;c.font=`800 ${Math.round(S*.035)}px Segoe UI,Arial`;const w=c.measureText('ҚАРА СЫЗЫҚ — ТОҚТА!').width+24;c.fillStyle='rgba(17,17,20,.9)';rr(c,x-w/2,y-S*.03,w,S*.06,12);c.fill();c.fillStyle='#ffd166';c.fillText('ҚАРА СЫЗЫҚ — ТОҚТА!',x,y+1)}}
+}
 
-/* routing */
-const VIEWS=['teoriya-1','teoriya-2','teoriya-3','test','igra'];
-let first=true;
-function route(){
- let h=location.hash.slice(1),tp=0;
- if(/^test-[123]$/.test(h)){tp=+h.slice(5);h='test'}
- if(!VIEWS.includes(h))h='teoriya-1';
- VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===h));
- $$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===h);if(a.dataset.v===h)a.scrollIntoView({block:'nearest',inline:'nearest'})});
- if(h==='test')Test.open(tp);
- if(h==='igra')Game.show();else Game.hide();
- if(!first){const t=$('#tabs').getBoundingClientRect().top+scrollY-8;if(h==='igra'&&innerWidth<=600)$('#v-igra').scrollIntoView({block:'start'});else if(scrollY>t)scrollTo({top:t})}
- first=false;
-}
-addEventListener('hashchange',route);route();
-}
+/* ===================== ОЙЫН ===================== */
+const G={name:'',best:[null,null,null,null],lvl:0,qs:[],qi:0,correct:0,time:0,running:false,marks:[],locked:false};
+const demo=new Ring($('#demoCv'),{auto:true,silent:true,style:'white'});
+const ring=new Ring($('#gameCv'),{onFound:()=>showQuestion()});
+let screen='start';
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));screen=id;requestAnimationFrame(()=>{if(id==='start')demo.resize();if(id==='game')ring.resize()})}
+
+function renderMenu(){const box=$('#levels');box.innerHTML='';LEVELS.forEach((L,i)=>{const b=G.best[i],st=b?b.stars:0;const d=document.createElement('div');d.className='lvl';d.style.animationDelay=(i*.08)+'s';
+  d.innerHTML=`<div class="num" style="background:${L.color}">${i+1}</div>${L.icon}<h3>${L.title}</h3><p>${L.sub}</p><div class="stars">${[0,1,2].map(j=>`<span class="${j<st?'on':''}">★</span>`).join('')}</div><div class="score">${b?`Үздік нәтиже: 8-ден ${b.correct}`:'Әлі өтілмеген'}</div>`;
+  d.onclick=()=>{Snd.init();Snd.click();startLevel(i)};box.appendChild(d)});
+ const done=G.best.filter(Boolean).length;$('#totalPill').textContent=`Өтілген деңгейлер: 4-тен ${done}`;
+ $('#menuHello').textContent=(G.name?G.name+', б':'Б')+'арлық 4 деңгейден өтіп, өз нәтижеңді біл!'}
+
+function renderDots(){$('#dots').innerHTML=Array.from({length:8},(_,i)=>`<span class="${i<G.marks.length?(G.marks[i]?'ok':'bad'):(i===G.qi?'cur':'')}"></span>`).join('');$('#scoreTxt').textContent=G.correct}
+
+function startLevel(i){const L=LEVELS[i];G.lvl=i;G.qi=0;G.correct=0;G.time=0;G.marks=[];G.locked=false;
+ G.qs=shuffle(L.q).map(q=>({...q,opts:q.tf?[{t:'Дұрыс',ok:q.a},{t:'Бұрыс',ok:!q.a}]:shuffle(q.o.map((t,j)=>({t,ok:j===0})))}));
+ $('#lvlTitle').innerHTML=`<span style="background:${L.color};border-radius:10px;padding:2px 10px">${i+1}</span> ${L.title}`;
+ ring.reset(L.kegel);show('game');renderDots();searching();G.running=true;setTimeout(()=>{if(screen==='game')nextKegel()},700)}
+
+function searching(){$('#panel').innerHTML=`<div class="searching"><div class="radar"></div><div>Робот ультрадыбыс датчигімен<br>кегляны іздеп жатыр…</div></div>`}
+function nextKegel(){const k=ring.next();if(k)ring.scanTo(k)}
+
+function showQuestion(){const q=G.qs[G.qi],L=LEVELS[G.lvl];G.locked=false;const lets='ABCD';
+ $('#panel').innerHTML=`<span class="qnum" style="background:${L.color}">8 кегляның ${G.qi+1}-і</span>
+ <div class="qtext">${q.tf?'<span class="tfl">Дұрыс па, бұрыс па?</span>':''}${esc(q.t)}</div>
+ <div class="opts ${q.tf?'tf':''}">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" style="animation-delay:${i*.06}s">${q.tf?(o.t==='Дұрыс'?'👍 ':'👎 '):`<span class="let">${lets[i]}</span>`}<span>${esc(o.t)}</span></button>`).join('')}</div><div id="fbBox"></div>`;
+ $('#panel').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i))}
+
+function answer(i){if(G.locked)return;G.locked=true;Snd.init();const q=G.qs[G.qi],o=q.opts[i],btns=[...$('#panel').querySelectorAll('.opt')];btns.forEach(b=>b.disabled=true);
+ const right=q.opts.findIndex(x=>x.ok);btns[right].classList.add('ok');
+ if(o.ok){G.correct++;G.marks.push(true);Snd.ok();$('#fbBox').innerHTML=`<div class="feedback ok"><b>✅ Дұрыс! Робот кегляны итеріп шығарды!</b>${esc(q.e)}</div>`;renderDots();ring.push(()=>after())}
+ else{btns[i].classList.add('bad');G.marks.push(false);Snd.bad();renderDots();
+  $('#fbBox').innerHTML=`<div class="feedback bad"><b>❌ Қате. Кегля рингте қалды.</b>Дұрыс жауап: <b style="display:inline;font-size:17px">${esc(q.opts[right].t)}</b>. ${esc(q.e)}</div><div class="next-row"><button class="btn blue small" id="nextBtn">Келесі ➜</button></div>`;
+  ring.miss(()=>{});$('#nextBtn').onclick=()=>{Snd.click();after()}}}
+
+function after(){if(screen!=='game')return;G.qi++;renderDots();if(G.qi>=8)endLevel();else{searching();nextKegel()}}
+
+function endLevel(){G.running=false;const c=G.correct,stars=c===8?3:c>=6?2:c>=4?1:0,prev=G.best[G.lvl];
+ if(!prev||c>prev.correct||(c===prev.correct&&G.time<prev.time))G.best[G.lvl]={correct:c,time:G.time,stars};
+ const L=LEVELS[G.lvl],last=G.lvl===3,allDone=G.best.every(Boolean);
+ const title=c===8?'Тамаша! 🎉':c>=6?'Өте жақсы! 👏':c>=4?'Жақсы! 🙂':'Тағы бір рет байқап көр 💪';
+ $('#lvlEndBox').innerHTML=`<h2>${title}</h2><div style="color:var(--muted);font-weight:600">${G.lvl+1}-деңгей: ${L.title}</div>
+ <div class="bigstars">${[0,1,2].map(j=>`<span class="${j<stars?'on':''}" style="animation-delay:${.25+j*.25}s">★</span>`).join('')}</div>
+ <div class="mstats"><div><b>8-ден ${c}</b>кегля шығарылды</div><div><b>${Math.round(c/8*100)}%</b>дұрыс</div><div><b>${fmt(G.time)}</b>уақыт</div></div>
+ <div class="fact"><b>💡 Бұл қызық!</b> ${L.fact}</div>
+ <div class="mbtns"><button class="btn ghost small" style="color:var(--ink);border-color:#cfd6e6" id="eRetry">🔄 Қайталау</button><button class="btn blue small" id="eMenu">◀ Деңгейлер</button>${!last?`<button class="btn small" id="eNext">${G.lvl+2}-деңгей ▶</button>`:''}${allDone||last?`<button class="btn green small" id="eRes">🏆 Нәтиже</button>`:''}</div>`;
+ $('#lvlEnd').classList.add('show');if(stars>=2){Snd.fanfare();confetti(90)}else if(stars===1)Snd.ok();else Snd.sad();
+ const close=()=>$('#lvlEnd').classList.remove('show');
+ $('#eRetry').onclick=()=>{close();Snd.click();startLevel(G.lvl)};
+ $('#eMenu').onclick=()=>{close();Snd.click();renderMenu();show('menu')};
+ if($('#eNext'))$('#eNext').onclick=()=>{close();Snd.click();startLevel(G.lvl+1)};
+ if($('#eRes'))$('#eRes').onclick=()=>{close();showResults()}}
+
+function showResults(){Snd.init();const tot=G.best.reduce((s,b)=>s+(b?b.correct:0),0),pct=Math.round(tot/32*100),done=G.best.filter(Boolean).length;
+ $('#who').textContent=(G.name||'Оқушы')+' · '+new Date().toLocaleDateString('kk-KZ');
+ $('#pctTxt').textContent='0%';$('#ptsTxt').textContent=`32 баллдан ${tot}`;
+ const msg=pct>=85?'🌟 Тамаша! Сен нағыз инженер-робототехниксің!':pct>=65?'👍 Жақсы! Тағы сәл талпынсаң — өте жақсы болады.':pct>=40?'🙂 Жаман емес! Тақырыптарды қайталап, тағы ойнап көр.':'💪 Берілме! Тақырыптарды қайталап, қайта байқап көр.';
+ $('#resMsg').textContent=msg;
+ const arc=$('#pctArc');arc.style.stroke=pct>=85?'#22c55e':pct>=65?'#3b82f6':pct>=40?'#f59e0b':'#ef4444';
+ $('#resBody').innerHTML=LEVELS.map((L,i)=>{const b=G.best[i];return`<tr><td>${i+1}. ${L.title}</td><td>${b?b.correct+' / 8':'—'}</td><td>${b?fmt(b.time):'—'}</td><td class="st">${b?'★'.repeat(b.stars)+'<span style="color:#d6dae6">'+'★'.repeat(3-b.stars)+'</span>':'—'}</td></tr>`}).join('')+`<tr class="total"><td>Барлығы</td><td>${tot} / 32</td><td>${fmt(G.best.reduce((s,b)=>s+(b?b.time:0),0))}</td><td>${pct}%</td></tr>`;
+ $('#resWarn').textContent=done<4?`⚠ Өтілген деңгейлер: 4-тен ${done}. Толық балл жинау үшін барлық деңгейлерден өт.`:'';
+ show('results');arc.style.transition='none';arc.style.strokeDashoffset=326.7;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)';arc.style.strokeDashoffset=326.7*(1-pct/100)}));
+ let n=0;const iv=setInterval(()=>{n=Math.min(pct,n+Math.max(1,Math.ceil(pct/40)));$('#pctTxt').textContent=n+'%';if(n>=pct)clearInterval(iv)},35);
+ if(pct>=65){Snd.fanfare();setTimeout(()=>confetti(180),400)}else Snd.ok()}
+
+/* ===================== КОНФЕТТИ ===================== */
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[];
+function confetti(n){const W=innerWidth,H=innerHeight;for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*TAU,vr:(Math.random()-.5)*.3,w:6+Math.random()*8,h:4+Math.random()*6,c:['#ffd166','#ef476f','#06d6a0','#118ab2','#8338ec','#ff9f1c'][i%6],life:3+Math.random()*1.5})}
+function drawFx(dt){const d=devicePixelRatio||1;if(fx.width!==innerWidth*d){fx.width=innerWidth*d;fx.height=innerHeight*d;fx.style.width=innerWidth+'px';fx.style.height=innerHeight+'px'}
+ fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>(p.life-=dt)>0);
+ for(const p of parts){p.vy+=22*dt;p.vx*=.99;p.x+=p.vx*dt*40;p.y+=p.vy*dt*40;p.r+=p.vr;fc.save();fc.globalAlpha=Math.min(1,p.life);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.w/2,-p.h/2,p.w,p.h);fc.restore()}}
+
+/* ===================== ЦИКЛ ===================== */
+let last=performance.now(),lastUs='',lastCol='';
+function loop(now){requestAnimationFrame(loop);try{step(now)}catch(e){console.error(e)}}
+function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(screen==='start'){demo.update(dt);demo.draw()}
+ if(screen==='game'){ring.update(dt);ring.draw();if(G.running)G.time+=dt;$('#timer').textContent=fmt(G.time);
+  const s=ring.sensors(),us='Ультрадыбыс: '+(s.us===null?'—':Math.round(s.us)+' см'),col='Түс: '+(s.black?'қара':'ақ');
+  if(us!==lastUs){$('#usVal').textContent=us;lastUs=us}if(col!==lastCol){$('#colVal').textContent=col;$('#colLamp').style.background=s.black?'#111':'#fff';lastCol=col}}
+ if(parts.length||fx.dataset.dirty){drawFx(dt);fx.dataset.dirty=parts.length?'1':''}}
+requestAnimationFrame(loop);
+
+/* ===================== БАТЫРМАЛАР ===================== */
+$('#startBtn').onclick=()=>{Snd.init();Snd.click();G.name=$('#nameInp').value.trim();renderMenu();show('menu')};
+$('#nameInp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#startBtn').click()});
+$('#backMenu').onclick=()=>{Snd.click();G.running=false;Snd.motor(false);ring.phase='idle';ring.cb=null;renderMenu();show('menu')};
+$('#toResults').onclick=()=>{Snd.click();showResults()};
+$('#resMenu').onclick=()=>{Snd.click();renderMenu();show('menu')};
+$('#resAgain').onclick=()=>{Snd.click();G.best=[null,null,null,null];renderMenu();show('menu')};
+$('#soundBtn').onclick=()=>{Snd.init();Snd.on=!Snd.on;if(!Snd.on)Snd.motor(false);$('#soundBtn').textContent=Snd.on?'🔊':'🔇'};
+document.addEventListener('keydown',e=>{if(screen!=='game'||$('#lvlEnd').classList.contains('show'))return;
+ const m={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3,'ф':0,'и':1,'с':2,'в':3}[e.key.toLowerCase()];
+ const btns=$('#panel').querySelectorAll('.opt');if(m!==undefined&&btns[m]&&!btns[m].disabled)answer(m);
+ if((e.key==='Enter'||e.key===' ')&&$('#nextBtn')){e.preventDefault();$('#nextBtn').click()}});
+addEventListener('resize',()=>{demo.resize();ring.resize()});
+demo.resize();
 </script>
 </body>
 </html>
